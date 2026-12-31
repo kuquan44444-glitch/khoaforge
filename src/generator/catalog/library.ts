@@ -1,4 +1,4 @@
-// The KhoaForge library as the Generator uses it: the same 81 templates, 150 components, 30 themes
+// The KhoaForge library as the Generator uses it: the same 82 templates, 150 components, 30 themes
 // and 500 icons that the site shows.
 import components from '../../data/components.json' with { type: 'json' }
 import icons from '../../data/icons.json' with { type: 'json' }

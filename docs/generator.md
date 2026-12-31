@@ -116,7 +116,7 @@ Test sẽ báo lỗi nếu thiếu phần nào.
 | `npm run check` | Kiểu TypeScript, ESLint và `npm test` |
 | `npm test` | Dữ liệu thư viện và engine: mọi framework với mọi template, dependency, tên, lỗi, liên kết, ZIP |
 | `npm run test:browser` | Giao diện của bản build trong Chromium, chạy sau `npm run build` |
-| `npm run test:library` | So ảnh 231 mẫu gốc với component được tạo ra và component của website |
+| `npm run test:library` | So ảnh 232 mẫu gốc với component được tạo ra và component của website |
 | `npm run test:generated -- --only=vue-full --dir=../kf-out` | Cài, lint, kiểm tra kiểu, test và build dự án thật, ngoài thư mục này |
 | `node scripts/check-built.ts ../kf-out` | Mở dự án đã build trong trình duyệt |
 

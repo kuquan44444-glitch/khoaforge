@@ -1,4 +1,4 @@
-// Turns the 81 templates and 150 components of src/data into React components in src/designs, one
+// Turns the 82 templates and 150 components of src/data into React components in src/designs, one
 // module each, so that a page loads only the ones it shows. Runs before dev, build and typecheck.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

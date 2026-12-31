@@ -115,7 +115,7 @@ test('typing Vietnamese keeps the field and the cursor', async (open) => {
   assert.equal(await page.inputValue('main [name=description]'), 'Ứng dụng của tôi')
 })
 
-test('one of 81 templates, with search and a preview dialog', async (open) => {
+test('one of 82 templates, with search and a preview dialog', async (open) => {
   const page = await open()
   assert.equal(await page.locator('[name=templateId]').count(), 80)
   await pick(page, 'templateId', 'field-notes')

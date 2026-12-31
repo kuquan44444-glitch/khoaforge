@@ -42,7 +42,7 @@ const contrast = (a: string, b: string) => {
 }
 
 test('the library has the promised size and nothing twice', () => {
-  assert.deepEqual([components.length, templates.length, themes.length, icons.length], [150, 81, 30, 500])
+  assert.deepEqual([components.length, templates.length, themes.length, icons.length], [150, 82, 30, 500])
   assert(badges.length >= 500)
   unique(records.map((v) => v.id), 'design ID')
   unique(records.map((v) => v.html), 'markup')

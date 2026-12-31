@@ -1,4 +1,4 @@
-// Shows all 81 templates and 150 components three times: as designed, as the component in a generated
+// Shows all 82 templates and 150 components three times: as designed, as the component in a generated
 // project, and as the component on this site. Compares the pictures. Time and random numbers are fixed. Uses Playwright's
 // Chromium (npx playwright install chromium), or CHANNEL=chrome.
 //   npm run test:library [-- id id]        OUT=<dir> keeps the pictures of the differences
