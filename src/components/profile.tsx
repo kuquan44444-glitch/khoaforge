@@ -235,10 +235,10 @@ export function Profile({ librarySize }: { librarySize: string }) {
             </Button>
           </Row>
         </Panel>
-        <Panel id="app" icon="desktop" title="Ứng dụng" text="Cài KhoaForge vào màn hình chính để mở toàn màn hình và dùng khi mất mạng.">
+        <Panel id="app" icon="desktop" title="Ứng dụng" text="Cài KhoSkill vào màn hình chính để mở toàn màn hình và dùng khi mất mạng.">
           <Row title="Cài đặt" text={installHint(hydrated)}>
             <Button icon="download" className="chip" data-do="install" onClick={async () => (await install()) || router.push('/docs/?q=' + encodeURIComponent('cài'))}>
-              Cài KhoaForge
+              Cài KhoSkill
             </Button>
           </Row>
           <Row title="Thư viện hiện có" text={librarySize}>

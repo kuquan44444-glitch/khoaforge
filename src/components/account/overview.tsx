@@ -49,7 +49,7 @@ function Unverified() {
 }
 function Sync() {
   const { state, time } = useStore(syncStore, syncStore.get())
-  const text = state === 'busy' ? 'Đang đồng bộ…' : state === 'failed' ? 'Chưa đồng bộ được. KhoaForge sẽ thử lại khi có mạng.' : time ? 'Đã đồng bộ lúc ' + new Date(time).toLocaleTimeString('vi-VN') + '.' : 'Chưa đồng bộ.'
+  const text = state === 'busy' ? 'Đang đồng bộ…' : state === 'failed' ? 'Chưa đồng bộ được. KhoSkill sẽ thử lại khi có mạng.' : time ? 'Đã đồng bộ lúc ' + new Date(time).toLocaleTimeString('vi-VN') + '.' : 'Chưa đồng bộ.'
   return (
     <Row title="Đồng bộ" text={<><span role="status" id="sync-state" data-state={state}>{text}</span> Dự án Generator và mẫu bạn tự nhập chỉ nằm trên thiết bị này.</>}>
       <Button className="chip" icon="reset" data-do="sync" disabled={state === 'busy'} onClick={() => void syncNow()}>

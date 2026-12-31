@@ -186,7 +186,7 @@ function Workspace() {
       <div className="g-main" lang={lang}>
         <div className="intro g-intro">
           <div>
-            <h1 className="display">KhoaForge Generator</h1>
+            <h1 className="display">KhoSkill Generator</h1>
             <p className="text-ink2 mt-3">{t('intro')}</p>
           </div>
           <div className="g-tools">

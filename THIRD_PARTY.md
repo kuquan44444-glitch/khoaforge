@@ -1,5 +1,20 @@
 # Giấy phép và ghi công
 
+## Giấy phép KhoSkill
+
+KhoSkill tại [khoskill.pages.dev](https://khoskill.pages.dev) là bản phát hành dưới thương hiệu KhoSkill của thư viện giao diện gốc **KhoaForge** của Đăng Khoa. Phần thư viện gốc vẫn theo giấy phép MIT và các ghi công bên dưới; KhoSkill không tuyên bố quyền sở hữu đối với phần của tác giả gốc.
+
+- Bạn được dùng, sửa và phân phối nội dung thư viện cho mục đích cá nhân và thương mại theo giấy phép MIT nêu ở phần gốc bên dưới.
+- Khi phân phối lại, hãy giữ nguyên thông báo bản quyền, giấy phép và ghi công của KhoaForge/Đăng Khoa cùng các bên thứ ba liên quan.
+- Bạn tự chịu trách nhiệm tuân thủ giấy phép của từng component, skill và thư viện bên thứ ba mà bạn sử dụng.
+- Nội dung được cung cấp theo hiện trạng, không kèm bảo đảm nào. Liên hệ qua [khoskill.pages.dev](https://khoskill.pages.dev).
+
+Phần dưới đây là giấy phép và ghi công gốc của KhoaForge, được giữ nguyên văn:
+
+---
+
+## Giấy phép và ghi công gốc của KhoaForge
+
 Mã, component, template, theme, icon và biểu tượng ứng dụng của KhoaForge theo [giấy phép MIT](LICENSE). Một phần được viết với sự hỗ trợ của trợ lý AI và do chủ dự án chọn, sửa và kiểm tra. Phần còn lại dưới đây là của bên thứ ba.
 
 ## Có trong website

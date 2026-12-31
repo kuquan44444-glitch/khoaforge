@@ -580,7 +580,7 @@ test('the registry has one entry for each design, as shadcn expects it', async (
   for (const id of [...COMPONENT_IDS, ...TEMPLATE_IDS]) {
     const entry = await registryItem(id)
     assert.equal(entry.name, id)
-    assert.deepEqual(entry.registryDependencies, ['https://dangkhoa2004.github.io/KhoaForge/r/base.json'])
+    assert.deepEqual(entry.registryDependencies, ['https://khoskill.pages.dev/r/base.json'])
     const own = new Set(entry.files.map((f) => f.target))
     for (const file of entry.files) {
       assert(file.target.startsWith(`components/khoaforge/${id}/`) && file.content, file.target)

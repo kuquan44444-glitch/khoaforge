@@ -128,7 +128,7 @@ export const iconLink = (plan: Plan, base = '/') => {
   const { path, type } = faviconOf(plan)
   return `<link rel="icon" type="${type}" href="${base}${path}" />`
 }
-export const describePlan = (plan: Plan) => plan.config.description || 'A project generated with KhoaForge Generator.'
+export const describePlan = (plan: Plan) => plan.config.description || 'A project generated with KhoSkill Generator.'
 export const aboutOf = (plan: Plan, page: PlanPage) => page.description || describePlan(plan)
 export const addressOf = ({ config }: Plan, page: PlanPage) => `${config.siteUrl}/${page.path}${page.path && config.framework === 'html' ? '.html' : ''}`
 export const shareUrl = ({ config }: Plan) => (config.shareImage && config.siteUrl ? `${config.siteUrl}/${pictureFile(config, config.shareImage, 'share').path}` : '')

@@ -9,7 +9,7 @@ export function ModalHost() {
   return (
     <dialog
       id="modal"
-      aria-label="KhoaForge"
+      aria-label="KhoSkill"
       onClick={(e) => isOutside(e.currentTarget, e) && e.currentTarget.close()}
     />
   )

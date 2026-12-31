@@ -32,7 +32,7 @@ export function Footer() {
           <p>
             Design. Build. Create.
             <br />
-            Thư viện UI của Đăng Khoa.
+            Thư viện UI KhoSkill, dựa trên KhoaForge của Đăng Khoa.
           </p>
         </div>
         <nav className="foot-library" aria-label="Library">
@@ -78,7 +78,7 @@ export function Footer() {
           </p>
         </address>
         <div>
-          <span>© {new Date().getFullYear()} KhoaForge</span>
+          <span>© {new Date().getFullYear()} KhoSkill</span>
           <Link href="/privacy/">Quyền riêng tư</Link>
           <Link href="/terms/">Điều khoản sử dụng</Link>
           <Link href="/licenses/">Giấy phép và ghi công</Link>

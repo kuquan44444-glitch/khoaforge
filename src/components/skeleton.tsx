@@ -94,7 +94,7 @@ const TITLES: Record<string, string> = {
   badges: 'Badges',
   bookmarks: 'Đã lưu',
   docs: 'Docs',
-  generator: 'KhoaForge Generator',
+  generator: 'KhoSkill Generator',
 }
 const BODIES: Record<string, () => ReactNode> = {
   components: () => <><Filters count={3} /><CardsSkeleton /></>,

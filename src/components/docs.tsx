@@ -43,7 +43,7 @@ const TOPICS: Topic[] = [
     ['Dùng khi mất mạng', 'Sau lần truy cập đầu tiên, ứng dụng mở được cả khi không có mạng.'],
   ]],
   ['Khắc phục sự cố', 'settings', [
-    ['Trang bị chậm trong Facebook hoặc Zalo', 'Trình duyệt bên trong ứng dụng yếu hơn Chrome và Safari. KhoaForge tự bật chế độ nhẹ ở đó. Để mượt nhất, mở menu ⋮ hoặc ⋯ của ứng dụng và chọn Mở bằng trình duyệt.'],
+    ['Trang bị chậm trong Facebook hoặc Zalo', 'Trình duyệt bên trong ứng dụng yếu hơn Chrome và Safari. KhoSkill tự bật chế độ nhẹ ở đó. Để mượt nhất, mở menu ⋮ hoặc ⋯ của ứng dụng và chọn Mở bằng trình duyệt.'],
     ['Không sao chép được', 'Một số ứng dụng chặn clipboard. Hãy mở trang bằng Chrome hoặc Safari, hoặc chọn đoạn mã trong tab rồi sao chép bằng tay.'],
     ['Mẫu đứng yên trong danh sách', <>Preview nghỉ sau vài giây để tiết kiệm pin. Rê chuột hoặc chạm vào mẫu để chạy tiếp. Nếu vẫn đứng yên, kiểm tra mục Giảm chuyển động trong {settings}.</>],
     ['Mất dữ liệu đã lưu', 'Dữ liệu nằm trong trình duyệt và địa chỉ trang bạn đang dùng. Mở bằng trình duyệt khác hoặc xóa dữ liệu trang sẽ không còn mục đã lưu. Hãy tải bản sao lưu định kỳ.'],

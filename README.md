@@ -1,4 +1,4 @@
-# KhoaForge
+# KhoSkill
 
 **Design. Build. Create.** · Đăng Khoa
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Mở [localhost:3000](http://localhost:3000/). Để xem đúng bản sẽ đưa lên mạng, chạy `npm run build` rồi `npm start` và mở [localhost:4173/KhoaForge](http://localhost:4173/KhoaForge/).
+Mở [localhost:3000](http://localhost:3000/). Để xem đúng bản sẽ đưa lên mạng, chạy `npm run build` rồi `npm start` và mở [localhost:4173/KhoSkill](http://localhost:4173/KhoSkill/).
 
 ## Cấu trúc
 
@@ -24,7 +24,7 @@ Mở [localhost:3000](http://localhost:3000/). Để xem đúng bản sẽ đưa
 | `src/lib/` | Dữ liệu trong trình duyệt, theme, cuộn, hộp thoại, preview, hiệu ứng |
 | `src/data/` | Component, template, theme, icon, badge và danh mục dạng JSON. `preview-css.ts` là CSS nền của mọi mẫu |
 | `src/designs/` | 230 component React tạo từ `src/data/` bằng `npm run designs`. Tự chạy trước dev, build và check, không sửa tay |
-| `src/generator/` | Engine của KhoaForge Generator. Xem [docs/generator.md](docs/generator.md) |
+| `src/generator/` | Engine của KhoSkill Generator. Xem [docs/generator.md](docs/generator.md) |
 | `public/` | Biểu tượng, manifest và trang chuyển hướng `generator.html` |
 | `scripts/` | Hoàn thiện bản build, máy chủ xem thử, kiểm tra dự án được tạo ra |
 | `tests/` | Kiểm tra dữ liệu, engine và giao diện |
@@ -58,7 +58,7 @@ Ba lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL
 | `/login/`, `/register/` | Tài khoản mở Generator, hồ sơ, lưu và thích mẫu, và giữ chúng trên mọi thiết bị. Khi không có dự án Firebase, website không có tài khoản và mở mọi trang cho mọi người, xem [docs/accounts.md](docs/accounts.md). |
 | `/docs/` | Đọc hướng dẫn, xem phím tắt và cách sao lưu dữ liệu. |
 
-## KhoaForge Generator
+## KhoSkill Generator
 
 Mở `/generator/` để tạo dự án frontend chạy được ngay. Mọi thứ diễn ra trong trình duyệt, không cần máy chủ.
 
@@ -77,22 +77,22 @@ Ctrl+Z hoàn tác, Ctrl+Shift+Z làm lại. **Dự án của tôi** lưu nhiều
 | SDK riêng | Blazor WebAssembly (.NET), Vaadin (Java, Maven), Flutter Web (Dart) |
 | Không cần cài đặt | HTML, CSS, JavaScript |
 
-Generator dùng chính thư viện của KhoaForge: 150 component, 80 template, 30 theme và 500 icon. Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
+Generator dùng chính thư viện của KhoSkill: 150 component, 80 template, 30 theme và 500 icon. Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
 
 ## Dữ liệu và giới hạn
 
-Danh mục `src/data/badges.json` gồm 381 badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT và 119 badge bổ sung dựa trên dữ liệu [Simple Icons](https://simpleicons.org/). KhoaForge chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
+Danh mục `src/data/badges.json` gồm 381 badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT và 119 badge bổ sung dựa trên dữ liệu [Simple Icons](https://simpleicons.org/). KhoSkill chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
 
 Lượt thích ban đầu là số liệu minh họa. Mục Popular xếp theo số liệu này. Bookmark, lượt thích mới, hồ sơ, lịch sử và thông báo lưu trong localStorage theo từng địa chỉ website và hồ sơ trình duyệt. Khi đã bật tài khoản và người dùng đăng nhập, hồ sơ, giao diện, bookmark và lượt thích được đồng bộ qua Firebase. Google Analytics chỉ chạy sau khi người xem đồng ý, và không chạy trên `localhost`.
 
-Trong danh sách, mỗi mẫu của thư viện là một component React hiển thị thẳng trong trang, chỉ tải khi thẻ ở gần màn hình và chỉ chuyển động khi được trỏ hoặc chạm vào. Trang chi tiết và mẫu nhập từ bản sao lưu chạy trong iframe sandbox giới hạn tài nguyên mạng. Tài liệu HTML sao chép ra ngoài chạy độc lập với sandbox của KhoaForge.
+Trong danh sách, mỗi mẫu của thư viện là một component React hiển thị thẳng trong trang, chỉ tải khi thẻ ở gần màn hình và chỉ chuyển động khi được trỏ hoặc chạm vào. Trang chi tiết và mẫu nhập từ bản sao lưu chạy trong iframe sandbox giới hạn tài nguyên mạng. Tài liệu HTML sao chép ra ngoài chạy độc lập với sandbox của KhoSkill.
 
 ## Triển khai GitHub Pages
 
 1. Mở **Settings → Pages → Build and deployment** và chọn **Source: GitHub Actions**. Chỉ cần làm một lần.
 2. Đẩy lên nhánh `main`. Workflow [ci.yml](.github/workflows/ci.yml) kiểm tra, build rồi triển khai thư mục `out/`.
 
-Website chạy dưới `/KhoaForge/`. Để build cho gốc của một tên miền, đặt biến môi trường `BASE_PATH` thành chuỗi rỗng. Các liên kết cũ dạng `#/components` tự chuyển sang địa chỉ mới.
+Website chạy dưới `/KhoSkill/`. Để build cho gốc của một tên miền, đặt biến môi trường `BASE_PATH` thành chuỗi rỗng. Các liên kết cũ dạng `#/components` tự chuyển sang địa chỉ mới.
 
 Font Be Vietnam Pro được phân phối kèm [giấy phép OFL](OFL.txt).
 
@@ -102,7 +102,7 @@ Mã dự án theo [giấy phép MIT](LICENSE). Xem thêm [Chính sách quyền r
 
 ## Contributors
 
-Các trợ lý AI hỗ trợ phát triển KhoaForge
+Các trợ lý AI hỗ trợ phát triển KhoSkill
 
 - Codex
 - Antigravity

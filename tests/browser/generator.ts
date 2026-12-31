@@ -44,7 +44,7 @@ test('navigation, title, back and forward', async (open) => {
   const page = await open({}, 'icons/')
   await page.click('nav.wide a[href="/KhoaForge/generator/"]')
   await page.waitForSelector('#g-bar [data-g=zip]')
-  assert.equal(await page.title(), 'KhoaForge Generator – Project Starter Generator')
+  assert.equal(await page.title(), 'KhoSkill Generator – Project Starter Generator')
   assert.equal(await page.getAttribute('nav.wide a[href="/KhoaForge/generator/"]', 'aria-current'), 'page')
   // The thumbnails have headings of their own, which stay inside them.
   assert.equal(await page.evaluate(() => document.querySelectorAll('main h1').length), 1)

@@ -47,7 +47,7 @@ export function defaultConfig(framework: FrameworkId = 'react-vite'): Config {
     language: f.languages[0],
     ...(f.packageManagers.length > 0 && { packageManager: f.packageManagers[0] }),
     name: 'my-awesome-app',
-    description: 'A project generated with KhoaForge Generator.',
+    description: 'A project generated with KhoSkill Generator.',
     projectVersion: '1.0.0',
     author: '',
     pages: [{ path: '', name: HOME, templateId: 'saas-landing', blocks: [] }],

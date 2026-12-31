@@ -21,7 +21,7 @@ test('every page opens with its own title and one heading', async (open) => {
     assert.equal(await page.evaluate(() => document.querySelectorAll('main h1').length), 1, address)
     titles.add(await page.title())
     assert(await page.getAttribute('meta[name=description]', 'content'), address)
-    assert.equal(await page.getAttribute('link[rel=canonical]', 'href'), 'https://dangkhoa2004.github.io/KhoaForge/' + address)
+    assert.equal(await page.getAttribute('link[rel=canonical]', 'href'), 'https://khoskill.pages.dev/' + address)
   }
   assert.equal(titles.size, PAGES.length)
 })
@@ -600,7 +600,7 @@ test('a design as code for one framework, as files and as a command', async (ope
   await page.click('[data-do=framework-react-vite]')
   await page.click('[data-do=copy-command]')
   const command = await page.evaluate(() => navigator.clipboard.readText())
-  const path = /^npx shadcn@latest add https:\/\/dangkhoa2004\.github\.io\/KhoaForge\/(r\/sky-toggle\.json)$/.exec(command)?.[1]
+  const path = /^npx shadcn@latest add https:\/\/khoskill\.pages\.dev\/(r\/sky-toggle\.json)$/.exec(command)?.[1]
   assert(path, command)
   const entry = await (await page.request.get(ADDRESS + path)).json()
   assert.equal(entry.name, 'sky-toggle')

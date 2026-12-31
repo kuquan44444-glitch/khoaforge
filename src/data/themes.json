@@ -1,7 +1,7 @@
 [
   {
     "id": "dark",
-    "name": "KhoaForge Dark",
+    "name": "KhoSkill Dark",
     "description": "Đen sâu với điểm nhấn tím nhẹ.",
     "light": false,
     "colors": {
@@ -17,7 +17,7 @@
   },
   {
     "id": "light",
-    "name": "KhoaForge Light",
+    "name": "KhoSkill Light",
     "description": "Nền sáng trung tính cho ban ngày.",
     "light": true,
     "colors": {

@@ -26,7 +26,7 @@ export const library = (plan: Plan, home = '<a href="index.html">Back to the pag
   showcase(plan, { icon: svgOf, badge: htmlBadge, item: element, home })
 export const START = t`
 // Starts the script of every library item on this page.
-document.querySelectorAll('[data-item]').forEach((element) => KhoaForge[element.dataset.item]?.(element));
+document.querySelectorAll('[data-item]').forEach((element) => KhoSkill[element.dataset.item]?.(element));
 `
 export const switcherJs = (plan: Plan) => t`
 const storageKey = ${jsString(storageKey(plan))};
@@ -111,7 +111,7 @@ ${customise(plan, { navigation: 'Each page is an HTML file, and each file holds 
 
 ${has('docker') && `## Docker\n\n\`\`\`sh\ndocker build -t ${config.name} .\ndocker run --rm -p 8080:80 ${config.name}\n\`\`\`\n\nThen open <http://localhost:8080>.`}
 
-Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.version}.
+Generated with [KhoSkill Generator](${SITE}generator/), catalog ${CATALOG.version}.
 `)
 }
 

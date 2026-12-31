@@ -15,7 +15,7 @@ export function AccountFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (enabled) loadFirebase().catch(console.warn)
   }, [enabled])
-  return <div className="account">{enabled ? children : <Message icon="user" title="Chưa có tài khoản" text="Bản KhoaForge này chưa bật tài khoản. Bạn dùng được mọi thứ, mục đã lưu và cài đặt nằm trong trình duyệt."><Link className="pill pill-soft" href="/profile/">Mở cài đặt</Link></Message>}</div>
+  return <div className="account">{enabled ? children : <Message icon="user" title="Chưa có tài khoản" text="Bản KhoSkill này chưa bật tài khoản. Bạn dùng được mọi thứ, mục đã lưu và cài đặt nằm trong trình duyệt."><Link className="pill pill-soft" href="/profile/">Mở cài đặt</Link></Message>}</div>
 }
 export function Message({ icon, title, text, children }: { icon: UiIcon; title: string; text?: ReactNode; children?: ReactNode }) {
   return (

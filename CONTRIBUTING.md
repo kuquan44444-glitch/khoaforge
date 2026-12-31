@@ -1,4 +1,4 @@
-# Đóng góp cho KhoaForge
+# Đóng góp cho KhoSkill
 
 Cảm ơn bạn đã quan tâm. Khi tham gia, bạn đồng ý với [Quy tắc ứng xử](CODE_OF_CONDUCT.md).
 

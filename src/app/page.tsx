@@ -17,7 +17,7 @@ import { describe } from '../lib/site'
 import { newest, popular } from '../lib/sort'
 import type { BadgeRow, Item } from '../lib/types'
 
-const TITLE = 'KhoaForge — Design. Build. Create.'
+const TITLE = 'KhoSkill — Design. Build. Create.'
 export const metadata = { ...describe('/', TITLE), title: { absolute: TITLE } }
 
 const SIGNALS = [

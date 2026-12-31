@@ -23,11 +23,11 @@ import './motion.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: 'KhoaForge — Design. Build. Create.', template: '%s · KhoaForge' },
+  title: { default: 'KhoSkill — Design. Build. Create.', template: '%s · KhoSkill' },
   description: DESCRIPTION,
   manifest: BASE + '/manifest.webmanifest',
   icons: { icon: BASE + '/icons/icon.svg', apple: BASE + '/icons/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'KhoaForge' },
+  appleWebApp: { capable: true, title: 'KhoSkill' },
 }
 export const viewport: Viewport = { themeColor: '#0a0a0a' }
 

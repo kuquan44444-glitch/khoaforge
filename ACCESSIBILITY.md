@@ -1,6 +1,6 @@
 # Khả năng tiếp cận
 
-KhoaForge hướng tới giao diện dùng được cho mọi người. Website chưa được bên độc lập đánh giá theo WCAG.
+KhoSkill hướng tới giao diện dùng được cho mọi người. Website chưa được bên độc lập đánh giá theo WCAG.
 
 ## Mục tiêu
 

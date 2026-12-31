@@ -172,7 +172,7 @@ ${icons.length > 0 && `- Icons: ${icons.length}`}
 ${badges.length > 0 && `- Badges: ${badges.map((b) => b.id).join(', ')}`}
 ${plan.selected.map((id) => '- ' + DEPENDENCIES[id].name).join('\n')}
 
-Template, components, themes and icons come from the [KhoaForge library](${SITE}) and are used under the MIT License. Keep \`KHOAFORGE-LICENSE.txt\` when you pass their source code on.
+Template, components, themes and icons come from the [KhoSkill library](${SITE}) and are used under the MIT License. Keep \`KHOAFORGE-LICENSE.txt\` when you pass their source code on.
 `.trimEnd()
 }
 // `paths` says where a framework keeps the files that the text mentions.
@@ -242,7 +242,7 @@ ${structure.map(([path, text]) => `- \`${path}\`: ${text}`).join('\n')}
 
 ${customise(plan, paths)}
 
-Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.version}.
+Generated with [KhoSkill Generator](${SITE}generator/), catalog ${CATALOG.version}.
 `)
 }
 export function plainWorkflow(plan: Plan, steps: string) {
@@ -309,7 +309,7 @@ ${has('playwright') && '## Browser tests\n\nInstall the browser once, then run t
 
 ${has('docker') && `## Docker\n\n${code(`docker build -t ${config.name} .`, `docker run --rm -p 8080:${plan.dockerPort} ${config.name}`)}\n\nThen open <http://localhost:8080>.`}
 
-Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.version}.
+Generated with [KhoSkill Generator](${SITE}generator/), catalog ${CATALOG.version}.
 `)
 }
 

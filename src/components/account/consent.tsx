@@ -22,7 +22,7 @@ export function Consent({ value, onChange }: { value: Agreement; onChange: (valu
       <label className="account-agree">
         <input type="checkbox" name="agree-data" checked={value.data} onChange={(e) => onChange({ ...value, data: e.target.checked })} />
         <span>
-          Tôi đồng ý để KhoaForge xử lý email, hồ sơ, mục đã lưu và lượt thích của tôi để cung cấp tài khoản, gồm việc lưu trên máy chủ của Google ngoài Việt Nam, theo <Link href="/privacy/">Chính sách quyền riêng tư</Link>.
+          Tôi đồng ý để KhoSkill xử lý email, hồ sơ, mục đã lưu và lượt thích của tôi để cung cấp tài khoản, gồm việc lưu trên máy chủ của Google ngoài Việt Nam, theo <Link href="/privacy/">Chính sách quyền riêng tư</Link>.
         </span>
       </label>
     </div>

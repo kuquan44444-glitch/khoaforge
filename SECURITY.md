@@ -30,4 +30,4 @@ Vui lòng không công bố chi tiết trước khi lỗi được sửa, và kh
 
 ## Sự cố về dữ liệu cá nhân
 
-Cách KhoaForge thông báo khi có sự cố nằm trong mục 8 của [Chính sách quyền riêng tư](PRIVACY.md). Các bước xử lý dành cho người vận hành có trong [docs/legal.md](docs/legal.md).
+Cách KhoSkill thông báo khi có sự cố nằm trong mục 8 của [Chính sách quyền riêng tư](PRIVACY.md). Các bước xử lý dành cho người vận hành có trong [docs/legal.md](docs/legal.md).

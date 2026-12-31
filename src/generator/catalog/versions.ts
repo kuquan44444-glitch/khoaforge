@@ -1,6 +1,6 @@
 // Every version a generated project can contain lives here. docs/generator.md explains how to
 // update it. Bump CATALOG.version on any change, because it is part of the generated README.
-export const SITE = 'https://dangkhoa2004.github.io/KhoaForge/'
+export const SITE = 'https://khoskill.pages.dev/'
 export const CATALOG = {
   version: '2026.12.3',
   checkedAt: '2026-12-28',

@@ -2,7 +2,7 @@ import { isLite, isStill } from '../device.ts'
 import { currentMode } from '../themes.ts'
 
 // The wordmark below the footer: falling code that shows through the letters.
-const GLYPHS = '01{}[]=<>/KhoaForge#;+$'
+const GLYPHS = '01{}[]=<>/KhoSkill#;+$'
 const HUES = [
   [151, 124, 255],
   [121, 98, 244],
@@ -44,7 +44,7 @@ export function createMatrix(canvas: HTMLCanvasElement) {
     const ratio = Math.min(devicePixelRatio || 1, 2)
     const letters = context(mask)
     letters.font = font(100)
-    const box = letters.measureText('KhoaForge')
+    const box = letters.measureText('KhoSkill')
     size = (100 * (width - 6)) / (box.actualBoundingBoxLeft + box.actualBoundingBoxRight)
     const up = (box.actualBoundingBoxAscent * size) / 100
     height = Math.ceil(up + (box.actualBoundingBoxDescent * size) / 100 + 6)
@@ -58,7 +58,7 @@ export function createMatrix(canvas: HTMLCanvasElement) {
       context(c).setTransform(ratio, 0, 0, ratio, 0, 0)
     }
     letters.font = font(size)
-    letters.fillText('KhoaForge', textX, textY)
+    letters.fillText('KhoSkill', textX, textY)
     const rows = height / cell
     columns = Array.from({ length: Math.ceil(width / cell) }, () => ({ y: -Math.random() * rows * 1.2, speed: 0.35 + Math.random() * 0.75 }))
     if (isStill() || isLite()) for (let i = 0; i < 90; i++) tick()
@@ -115,10 +115,10 @@ export function createMatrix(canvas: HTMLCanvasElement) {
     c.fillStyle = c.strokeStyle = gradient
     c.lineJoin = 'round'
     c.globalAlpha = 0.1
-    c.fillText('KhoaForge', textX, textY)
+    c.fillText('KhoSkill', textX, textY)
     c.globalAlpha = 0.8
     c.lineWidth = 1.5
-    c.strokeText('KhoaForge', textX, textY)
+    c.strokeText('KhoSkill', textX, textY)
     c.globalAlpha = 1
   }
   function loop(now: number) {

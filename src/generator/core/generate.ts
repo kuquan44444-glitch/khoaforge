@@ -135,7 +135,7 @@ export async function generateIcons(input: ConfigInput) {
   const options = { size: config.iconSize, stroke: config.iconStroke, color: fileColor(config) }
   const result = await collect(plan, (add) => {
     for (const icon of icons) add(`svg/${icon.name}.svg`, iconSvg(icon, options) + '\n')
-    add('README.md', `# Icons\n\n${icons.length} icons from the [KhoaForge library](${SITE}icons/), MIT License.\n`)
+    add('README.md', `# Icons\n\n${icons.length} icons from the [KhoSkill library](${SITE}icons/), MIT License.\n`)
     add('icons.json', json({ source: SITE, license: 'MIT', ...options, icons: icons.map(({ name, category }) => ({ name, category, file: `svg/${name}.svg` })) }))
   })
   return { ...result, metadata: { ...result.metadata, root: `${config.name}-icons` } }

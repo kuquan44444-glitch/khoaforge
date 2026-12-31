@@ -14,7 +14,7 @@ export function saveFile(blob: Blob, name: string) {
 export function downloadBackup() {
   const { prefs, items, likes, saves } = userData()
   const backup = { type: 'khoaforge-backup', version: 1, prefs, items, likes, saves }
-  saveFile(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), `khoaforge-${new Date().toISOString().slice(0, 10)}.json`)
+  saveFile(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), `khoskill-${new Date().toISOString().slice(0, 10)}.json`)
   if (IN_APP) toast('Nếu không thấy tệp tải về, hãy mở bằng Chrome hoặc Safari.')
 }
 // Adds the content of a backup to this browser, after asking.
@@ -38,6 +38,6 @@ export async function restoreBackup(file: File) {
       save('prefs', cleanPrefs({ ...user.prefs, ...data.prefs }))
     if (done) notify('Đã khôi phục dữ liệu')
   } catch {
-    toast('Tệp không phải bản sao lưu KhoaForge.')
+    toast('Tệp không phải bản sao lưu KhoSkill.')
   }
 }

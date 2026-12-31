@@ -205,7 +205,7 @@ export async function registryItem(id: string): Promise<RegistryItem> {
     name: id,
     type: 'registry:block',
     title: item.name,
-    description: `${item.name} (${item.category}) from the KhoaForge library.`,
+    description: `${item.name} (${item.category}) from the KhoSkill library.`,
     docs: `import { ${item.component} } from '@/${FOLDER}${id}/${item.component}'`,
     registryDependencies: [address(BASE_NAME)],
     files: files.filter(({ path }) => !path.startsWith('src/library/') && path !== LICENSE_FILE).map(toEntry),
@@ -219,8 +219,8 @@ export async function registryBase(): Promise<RegistryItem> {
     ...about,
     name: BASE_NAME,
     type: 'registry:lib',
-    title: 'KhoaForge base',
-    description: 'The colours, the defaults and the small runtime that KhoaForge items share.',
+    title: 'KhoSkill base',
+    description: 'The colours, the defaults and the small runtime that KhoSkill items share.',
     files: files.filter(({ path }) => path.startsWith('src/library/') || path === LICENSE_FILE).map(toEntry),
   }
 }

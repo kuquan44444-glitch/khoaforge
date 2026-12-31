@@ -179,9 +179,15 @@ function WideNav({ page, children }: { page: string; children: React.ReactNode }
       el.style.setProperty('--length', active.offsetWidth + 'px')
     }
     move()
+    // Measure again once fonts and layout settle, so the line lands under the current page (e.g. Docs).
+    const frame = requestAnimationFrame(move)
+    document.fonts?.ready.then(move)
     const sizes = new ResizeObserver(move)
     for (const part of [el, ...el.children]) sizes.observe(part)
-    return () => sizes.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      sizes.disconnect()
+    }
   }, [page])
   return (
     <nav aria-label="Chính" className="wide flex items-center" ref={nav}>

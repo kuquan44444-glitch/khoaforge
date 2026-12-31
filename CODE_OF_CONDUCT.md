@@ -2,7 +2,7 @@
 
 ## Cam kết
 
-Chúng tôi muốn KhoaForge là nơi ai cũng có thể góp ý và đóng góp một cách thoải mái, không phân biệt tuổi tác, giới tính, vùng miền, dân tộc, tôn giáo, ngoại hình, tình trạng sức khỏe hay trình độ.
+Chúng tôi muốn KhoSkill là nơi ai cũng có thể góp ý và đóng góp một cách thoải mái, không phân biệt tuổi tác, giới tính, vùng miền, dân tộc, tôn giáo, ngoại hình, tình trạng sức khỏe hay trình độ.
 
 ## Nên làm
 

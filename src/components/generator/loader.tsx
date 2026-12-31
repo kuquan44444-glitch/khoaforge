@@ -9,7 +9,7 @@ export const GeneratorLoader = dynamic(() => import('./generator'), {
   ssr: false,
   loading: () => (
     <>
-      <Intro title="KhoaForge Generator">Tạo dự án frontend theo lựa chọn của bạn.</Intro>
+      <Intro title="KhoSkill Generator">Tạo dự án frontend theo lựa chọn của bạn.</Intro>
       <p className="sr-only" role="status">
         Đang tải Generator…
       </p>
