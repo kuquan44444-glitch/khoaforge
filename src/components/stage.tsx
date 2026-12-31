@@ -1,14 +1,27 @@
 'use client'
-import { useEffect, useRef, useState, type PointerEvent as Pointer } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as Pointer } from 'react'
 import { flushSync } from 'react-dom'
-import { pictureExt } from '../lib/preview-size'
-import { observeStage } from '../lib/previews'
-import { BASE, isLocal } from '../lib/routes'
+import { observeStage, previewPicture } from '../lib/previews'
+import { isLocal } from '../lib/routes'
 import { useMode } from '../lib/themes'
 import type { DesignComponent } from './design'
 
 // A pointer that only passes by starts nothing.
 const LINGER = 90
+
+// Each design gets its own placeholder gradient (same id, same colours on every visit), painted
+// under the picture and the live design so a card is never a white box while either is on its way.
+// The stylesheet picks the light or dark strength of these hues.
+function placeholder(id: string): CSSProperties {
+  let hash = 0
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0
+  const hue = hash % 360
+  return {
+    '--ph-hue': hue,
+    '--ph-hue2': (hue + 48) % 360,
+    '--ph-angle': `${115 + (hash % 70)}deg`,
+  } as CSSProperties
+}
 
 // A thumbnail of a design. It is a picture, see scripts/build-pictures.ts, until someone points at it
 // or taps it. Then the design itself takes over. Designs that were made in this browser have no
@@ -17,7 +30,13 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
   const stage = useRef<HTMLDivElement>(null)
   const pictured = !isLocal(id)
   const [, setWanted] = useState(false)
-  const [, setBroken] = useState(false)
+  // Keyed by picture, so a card reused for another design starts clean. A picture stays invisible
+  // until it has loaded (no broken-image icon, no white flash), and one that fails is dropped
+  // altogether, leaving the placeholder gradient until the live design mounts.
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set())
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set())
+  const mark = (set: typeof setLoaded, picture: string) =>
+    set((seen) => (seen.has(picture) ? seen : new Set(seen).add(picture)))
   const [Design, setDesign] = useState<DesignComponent | null>(null)
   const siteMode = useMode()
   const mode = ownMode ?? siteMode
@@ -69,28 +88,34 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
     },
   }
   return (
-    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} {...(pictured && !Design && events)}>
+    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} style={placeholder(id)} {...(pictured && !Design && events)}>
+      <span className="stage-placeholder" aria-hidden="true" />
       {/* The style sheet shows the one for the theme, and the browser does not load the other. */}
       {pictured &&
-        ['dark', 'light'].map((shade) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className={'picture picture-' + shade}
-            src={`${BASE}/previews/${id}-${shade}.${pictureExt(id)}`}
-            alt=""
-            width={640}
-            height={444}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            onError={() => setBroken(true)}
-            ref={(picture) => {
-              // It can fail before React listens.
-              if (picture?.currentSrc && picture.complete && !picture.naturalWidth) setBroken(true)
-            }}
-            key={shade}
-          />
-        ))}
+        ['dark', 'light']
+          .filter((shade) => !broken.has(`${id}:${shade}`))
+          .map((shade) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className={'picture picture-' + shade + (loaded.has(`${id}:${shade}`) ? ' is-loaded' : '')}
+              src={previewPicture(id, shade)}
+              alt=""
+              width={640}
+              height={444}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              onLoad={() => mark(setLoaded, `${id}:${shade}`)}
+              onError={() => mark(setBroken, `${id}:${shade}`)}
+              ref={(picture) => {
+                // It can finish, or fail, before React listens.
+                if (!picture?.complete) return
+                if (picture.naturalWidth) mark(setLoaded, `${id}:${shade}`)
+                else if (picture.currentSrc) mark(setBroken, `${id}:${shade}`)
+              }}
+              key={`${id}:${shade}`}
+            />
+          ))}
       {Design && <Design mode={mode} className="mini" />}
     </div>
   )

@@ -507,7 +507,7 @@
     position: relative;
     display: block;
     overflow: hidden;
-    background: var(--c-raise);
+    background: var(--c-stage);
     border: 1px solid var(--c-line);
     border-radius: 19px;
     aspect-ratio: 1.44;
@@ -518,18 +518,57 @@
   .stage:hover {
     border-color: var(--c-tone);
   }
+  /* The design's own gradient, always under its picture and its live preview: a card waiting on
+     either is coloured, never a white box. Hues come from the stage element; strength from here. */
+  .stage-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      var(--ph-angle, 135deg),
+      hsl(var(--ph-hue, 250) 45% 27%),
+      hsl(var(--ph-hue2, 298) 50% 16%)
+    );
+  }
+  [data-theme='light'] .stage-placeholder,
+  .stage[data-mode='light'] .stage-placeholder {
+    background: linear-gradient(
+      var(--ph-angle, 135deg),
+      hsl(var(--ph-hue, 250) 72% 84%),
+      hsl(var(--ph-hue2, 298) 68% 68%)
+    );
+  }
+  .stage[data-mode='dark'] .stage-placeholder {
+    background: linear-gradient(
+      var(--ph-angle, 135deg),
+      hsl(var(--ph-hue, 250) 45% 27%),
+      hsl(var(--ph-hue2, 298) 50% 16%)
+    );
+  }
   .mini {
     position: absolute;
     inset: 0;
     transform-origin: top left;
   }
+  .stage > .mini {
+    z-index: 2;
+  }
+  /* Invisible until loaded, so a slow or failed picture never shows a broken-image icon over the
+     placeholder; a failed one is removed by the stage component altogether. */
   .picture {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     max-width: none;
     object-fit: cover;
+    color: transparent;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .picture.is-loaded {
+    opacity: 1;
   }
   [data-theme='light'] .picture-dark,
   :root:not([data-theme='light']) .picture-light {

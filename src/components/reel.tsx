@@ -3,8 +3,11 @@
    Cấu trúc .g-reel/.g-slide/.g-hud/.g-rail và icon di trú nguyên văn từ
    github.com/Seokwoooo/lucian-uxui-prompt (src/gallery/gallery.js fillSlide/slideMeta,
    src/gallery/index.html #reel/#hud). Chỉ đổi nhãn tiếng Việt + nối dữ liệu KhoSkill:
-   slide hiện tại mới mount live preview (1 mẫu chạy), đóng là dừng. */
-import { useCallback, useEffect, useRef, useState } from 'react'
+   slide hiện tại mới mount live preview (1 mẫu chạy), đóng là dừng.
+   Reel nhận toàn bộ danh sách của danh mục/bộ lọc đang xem (không phải 12 ô của
+   trang lưới), nhưng chỉ cửa sổ slide quanh vị trí hiện tại nằm trong DOM —
+   spacer hai đầu giữ nguyên chiều cao cuộn nên vị trí/tổng số vẫn đúng. */
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { bundle } from '../lib/document'
 import { copy } from '../lib/feedback'
 import { findItem, loadLibrary } from '../lib/library'
@@ -50,28 +53,71 @@ const hue = (id: string, salt: number) => {
   return `hsl(${h} 85% 68%)`
 }
 
-export function Reel({ items, start, onClose }: { items: Card[]; start: number; onClose: () => void }) {
+// Slides kept in the DOM on each side of the current one: the neighbours are
+// fully prepared (background, meta, rail) so a swipe never lands on a blank,
+// but only the current slide mounts a live preview.
+const WINDOW = 2
+
+export function Reel({ items: given, start, onClose }: { items: Card[]; start: number; onClose: () => void }) {
   const { lang } = useLang()
   const tx = useText()
   const reel = useRef<HTMLDivElement>(null)
-  const [cur, setCur] = useState(start)
+  // The list as it was when the reel opened: paging/filtering behind the
+  // overlay (or the library finishing loading) must not shift positions.
+  const [items] = useState(given)
+  const total = items.length
+  const [cur, setCur] = useState(() => Math.max(0, Math.min(given.length - 1, start)))
   const [live, setLive] = useState<Item | null>(null)
-  const mode = useMode()
-  const goTo = useCallback(
-    (p: number, smooth = true) => {
-      const next = Math.max(0, Math.min(items.length - 1, p))
-      reel.current?.scrollTo({ top: next * reel.current.clientHeight, behavior: smooth ? 'smooth' : 'auto' })
-      if (!smooth) setCur(next)
-    },
-    [items.length],
+  // Real slide height (100dvh, min 560px on wide screens — see gallery.css).
+  // Estimated for the first render so the spacers are sized before measuring.
+  const [slideH, setSlideH] = useState(() =>
+    typeof window === 'undefined' ? 0 : Math.max(window.innerHeight, window.matchMedia('(max-width: 760px)').matches ? 0 : 560),
   )
+  const mode = useMode()
+  const curRef = useRef(cur)
   useEffect(() => {
+    curRef.current = cur
+  }, [cur])
+  const goTo = useCallback(
+    (p: number) => {
+      const next = Math.max(0, Math.min(total - 1, p))
+      const el = reel.current
+      if (!el || !slideH) {
+        setCur(next)
+        return
+      }
+      if (Math.abs(next - curRef.current) > 1) {
+        // A far jump (Home/End) lands at once and the window re-renders there;
+        // smooth-scrolling past hundreds of slides would chase the window.
+        curRef.current = next
+        setCur(next)
+        el.scrollTo({ top: next * slideH, behavior: 'auto' })
+      } else {
+        el.scrollTo({ top: next * slideH, behavior: 'smooth' })
+      }
+    },
+    [slideH, total],
+  )
+  useLayoutEffect(() => {
     document.body.dataset.view = 'reel'
-    reel.current?.scrollTo({ top: start * reel.current.clientHeight })
+    const el = reel.current!
+    const measure = () => {
+      const h = el.querySelector<HTMLElement>('.g-slide')?.offsetHeight || el.clientHeight
+      if (h) setSlideH((prev) => (prev === h ? prev : h))
+    }
+    measure()
+    addEventListener('resize', measure)
     return () => {
+      removeEventListener('resize', measure)
       delete document.body.dataset.view
     }
-  }, [start, goTo])
+  }, [])
+  // Place the opening slide, and keep the current slide aligned when the real
+  // slide height is measured or changes (rotation/resize rescales the spacers,
+  // so without this a deep position would drift by whole slides).
+  useLayoutEffect(() => {
+    if (slideH) reel.current?.scrollTo({ top: curRef.current * slideH, behavior: 'auto' })
+  }, [slideH])
   useEffect(() => {
     let on = true
     loadLibrary().then(() => on && setLive(findItem(items[cur].id) ?? null))
@@ -89,12 +135,17 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
         e.preventDefault()
         goTo(cur - 1)
       } else if (e.key === 'Home') goTo(0)
-      else if (e.key === 'End') goTo(items.length - 1)
+      else if (e.key === 'End') goTo(total - 1)
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
-  }, [cur, goTo, items.length, onClose])
+  }, [cur, goTo, total, onClose])
   const item = items[cur]
+  if (!item) return null
+  // Only this window is in the DOM; the spacers stand in for the rest, so
+  // slide p always sits at p * slideH and the scroll range covers all `total`.
+  const from = Math.max(0, cur - WINDOW)
+  const to = Math.min(total - 1, cur + WINDOW)
   return (
     <>
       <div
@@ -102,65 +153,72 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
         ref={reel}
         role="region"
         aria-label="Xem mẫu toàn màn hình"
+        style={{ overflowAnchor: 'none' }}
         onScroll={(e) => {
           const el = e.currentTarget
-          const p = Math.round(el.scrollTop / (el.clientHeight || 1))
-          if (p !== cur && p >= 0 && p < items.length) setCur(p)
+          const p = Math.round(el.scrollTop / (slideH || el.clientHeight || 1))
+          if (p !== cur && p >= 0 && p < total) {
+            curRef.current = p
+            setCur(p)
+          }
         }}
       >
-        {items.map((it, p) => (
-          <section
-            className={'g-slide' + (p === cur ? ' is-on' : '')}
-            key={it.id}
-            aria-label={it.name}
-            style={{ '--h': hue(it.id, 210), '--h2': hue(it.id, 40) } as React.CSSProperties}
-          >
-            {Math.abs(p - cur) <= 1 && (
-              <>
-                <div className="g-slide-bg" aria-hidden="true" />
-                <div className="g-slide-stage">
-                  {p === cur && live?.id === it.id && <Preview item={live} mode={mode} />}
-                </div>
-                <div className="g-slide-meta">
-                  <p className="g-slide-kick">
-                    <b>{String(p + 1).padStart(3, '0')}</b> · {categoryLabel(it.category, lang)}
-                    {(it.hot || (it.featured && it.createdAt >= '2026-12-25')) && <em className="g-new">{it.hot ? 'HOT' : 'NEW'}</em>}
-                  </p>
-                  <h2 className="g-slide-t">{lang === 'en' && it.nameEn ? it.nameEn : it.name}</h2>
-                  <p className="g-slide-s">{lang === 'en' && it.descriptionEn ? it.descriptionEn : it.description}</p>
-                  <p className="g-slide-hint">
-                    <G svg={GICON.hand} />
-                    <span>Vuốt hoặc dùng phím mũi tên để chuyển mẫu</span>
-                  </p>
-                </div>
-                <div className="g-rail">
-                  <button className="g-rb" type="button" onClick={() => copy(promptOf(it), 'Đã sao chép prompt')}>
-                    <i>
-                      <G svg={GICON.prompt} />
-                    </i>
-                    <span>Prompt</span>
-                  </button>
-                  <button
-                    className="g-rb"
-                    type="button"
-                    onClick={async () => copy(await fullCode(it.id))}
-                  >
-                    <i>
-                      <G svg={GICON.copy} />
-                    </i>
-                    <span>{tx('copyCodeShort')}</span>
-                  </button>
-                  <a className="g-rb" href={itemPath(it)}>
-                    <i>
-                      <G svg={GICON.code} />
-                    </i>
-                    <span>{tx('detail')}</span>
-                  </a>
-                </div>
-              </>
-            )}
-          </section>
-        ))}
+        {from > 0 && <div aria-hidden="true" style={{ height: from * slideH }} />}
+        {items.slice(from, to + 1).map((it, offset) => {
+          const p = from + offset
+          return (
+            <section
+              className={'g-slide' + (p === cur ? ' is-on' : '')}
+              key={it.id}
+              aria-label={it.name}
+              aria-hidden={p !== cur || undefined}
+              inert={p !== cur}
+              style={{ '--h': hue(it.id, 210), '--h2': hue(it.id, 40) } as React.CSSProperties}
+            >
+              <div className="g-slide-bg" aria-hidden="true" />
+              <div className="g-slide-stage">
+                {p === cur && live?.id === it.id && <Preview item={live} mode={mode} />}
+              </div>
+              <div className="g-slide-meta">
+                <p className="g-slide-kick">
+                  <b>{String(p + 1).padStart(3, '0')}</b> · {categoryLabel(it.category, lang)}
+                  {(it.hot || (it.featured && it.createdAt >= '2026-12-25')) && <em className="g-new">{it.hot ? 'HOT' : 'NEW'}</em>}
+                </p>
+                <h2 className="g-slide-t">{lang === 'en' && it.nameEn ? it.nameEn : it.name}</h2>
+                <p className="g-slide-s">{lang === 'en' && it.descriptionEn ? it.descriptionEn : it.description}</p>
+                <p className="g-slide-hint">
+                  <G svg={GICON.hand} />
+                  <span>Vuốt hoặc dùng phím mũi tên để chuyển mẫu</span>
+                </p>
+              </div>
+              <div className="g-rail">
+                <button className="g-rb" type="button" onClick={() => copy(promptOf(it), 'Đã sao chép prompt')}>
+                  <i>
+                    <G svg={GICON.prompt} />
+                  </i>
+                  <span>Prompt</span>
+                </button>
+                <button
+                  className="g-rb"
+                  type="button"
+                  onClick={async () => copy(await fullCode(it.id))}
+                >
+                  <i>
+                    <G svg={GICON.copy} />
+                  </i>
+                  <span>{tx('copyCodeShort')}</span>
+                </button>
+                <a className="g-rb" href={itemPath(it)}>
+                  <i>
+                    <G svg={GICON.code} />
+                  </i>
+                  <span>{tx('detail')}</span>
+                </a>
+              </div>
+            </section>
+          )
+        })}
+        {to < total - 1 && <div aria-hidden="true" style={{ height: (total - 1 - to) * slideH }} />}
       </div>
       <nav className="g-hud" aria-label="Công cụ xem toàn màn hình">
         <button className="g-hud-b" type="button" aria-label="Quay lại lưới mẫu" onClick={onClose}>
@@ -175,9 +233,9 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
         <div className="g-prog" aria-live="polite">
           <span>{String(cur + 1).padStart(3, '0')}</span>
           <i>
-            <b style={{ '--p': ((cur + 1) / items.length).toFixed(4) } as React.CSSProperties} />
+            <b style={{ '--p': ((cur + 1) / total).toFixed(4) } as React.CSSProperties} />
           </i>
-          <span>{String(items.length).padStart(3, '0')}</span>
+          <span>{String(total).padStart(3, '0')}</span>
         </div>
         <div className="g-hud-r">
           <button

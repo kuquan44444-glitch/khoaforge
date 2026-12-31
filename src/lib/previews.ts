@@ -2,34 +2,83 @@ import type { DesignComponent } from '../components/design.tsx'
 import { DESIGNS } from '../designs/index.ts'
 import { isLite } from './device.ts'
 import { previewDocument, SANDBOX } from './document.ts'
-import { fitPage, previewSize } from './preview-size.ts'
+import { fitPage, pictureExt, previewSize } from './preview-size.ts'
+import { BASE } from './routes.ts'
 import { onModeChange } from './themes.ts'
 import { subscribeUserData, userData } from './user-data.ts'
 
-// The live thumbnails on list pages: which designs are shown, and when. A design loads as it comes
-// near the viewport. Those on the screen are drawn at once, the others when scrolling pauses.
+// The live thumbnails on list pages: which designs are shown, and when. The mechanism is the
+// Lucian one: a card is warmed (picture fetched, design chunk loaded) while it is still near the
+// screen, in the direction of the scroll; it runs live once enough of it is actually visible,
+// under a small cap; and it stops and hands its slot over as soon as it leaves.
+
+// Where card pictures are served from. They ship in public/previews today; point
+// NEXT_PUBLIC_PREVIEW_BASE at another host (for example a B2 bucket's public URL, no trailing
+// slash) at build time to serve them from there instead, with no code change.
+export const PREVIEW_BASE = (process.env.NEXT_PUBLIC_PREVIEW_BASE || `${BASE}/previews`).replace(/\/+$/, '')
+export const previewPicture = (id: string, shade: string) => `${PREVIEW_BASE}/${id}-${shade}.${pictureExt(id)}`
+
 type Show = (design: DesignComponent | null) => void
 interface Entry {
   id: string
   show: Show
   live: boolean
+  warmed: boolean
 }
 // Phones (iPhone Safari included, which is not 'lite') get two live cards at a time; a third
 // tap returns the farthest one to its picture. Desktop keeps a modest cap too.
 const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 2 : 8)
 const stages = new Map<HTMLElement, Entry>()
 const visible = new Map<HTMLElement, number>()
+// Cards inside the near zone (see watch): warmed already, and first in line for a free live slot.
+const nearby = new Set<HTMLElement>()
+// The way the page is travelling: 1 down, -1 up. The near zone reaches further that way.
+let direction = 1
 let scheduleTimer: ReturnType<typeof setTimeout> | undefined
+// How far a card still has to travel to reach the screen, ahead of the scroll only. A card behind
+// the scroll, or already on it, is not "ahead" however close it is.
+function aheadDistance(stage: HTMLElement) {
+  const { top, bottom } = stage.getBoundingClientRect()
+  if (bottom <= 0) return direction < 0 ? -bottom : Infinity
+  if (top >= innerHeight) return direction > 0 ? top - innerHeight : Infinity
+  return 0
+}
 function schedule() {
   clearTimeout(scheduleTimer)
   scheduleTimer = setTimeout(() => {
+    // Run live once enough of the card is visible; a card already running keeps its slot while a
+    // fair part of it is still on the screen.
     const ranked = [...visible.entries()].filter(([stage, ratio]) => ratio >= 0.6 || ratio * stage.offsetHeight >= innerHeight * 0.5 || (stages.get(stage)?.live && ratio >= 0.15)).sort((a, b) => b[1] - a[1])
     const keep = new Set(ranked.slice(0, maxLive()).map(([stage]) => stage))
+    // A slot nobody on the screen needs goes to the nearest card the scroll is heading for, so it
+    // is already mounted when it arrives instead of flashing its placeholder. It never takes a
+    // slot from a card that is visible enough to run.
+    if (keep.size < maxLive()) {
+      const ahead = [...nearby]
+        .filter((stage) => !keep.has(stage) && stages.has(stage) && aheadDistance(stage) <= innerHeight * 0.75)
+        .sort((a, b) => aheadDistance(a) - aheadDistance(b))
+      for (const stage of ahead) {
+        if (keep.size >= maxLive()) break
+        keep.add(stage)
+      }
+    }
     for (const [stage, entry] of stages) {
       if (entry.live && !keep.has(stage)) { release(stage); if (entry.id in DESIGNS) entry.show(null) }
     }
     for (const stage of keep) if (!stages.get(stage)?.live) void enqueue(stage)
   }, 90)
+}
+// Warm a card in the near zone: fetch the picture the theme shows and load the design's chunk, so
+// mounting later is instant. Nothing runs yet; that waits for the visible ratio and a free slot.
+function warm(stage: HTMLElement, force = false) {
+  const entry = stages.get(stage)
+  if (!entry || (entry.warmed && !force)) return
+  entry.warmed = true
+  for (const picture of stage.querySelectorAll<HTMLImageElement>('.picture')) {
+    // The other theme's picture is display:none and stays unloaded until the theme flips.
+    if (picture.clientWidth && !picture.complete) picture.loading = 'eager'
+  }
+  void DESIGNS[entry.id]?.().catch(() => null)
 }
 const pending = new Map<HTMLElement, () => void>()
 let pumping = false
@@ -43,9 +92,13 @@ const tops = new WeakMap<EventTarget, number>()
 function onScroll({ target }: Event) {
   const now = performance.now()
   const top = target instanceof Element ? target.scrollTop : scrollY
-  speed = Math.abs(top - (tops.get(target!) ?? top)) / Math.max(8, now - lastScroll)
+  const moved = top - (tops.get(target!) ?? top)
+  speed = Math.abs(moved) / Math.max(8, now - lastScroll)
   tops.set(target!, top)
   lastScroll = now
+  // Turn the near zone around when the scroll does, but not on every bounce of a rubber band.
+  if (Math.abs(moved) > 2) direction = moved > 0 ? 1 : -1
+  if (nearbyDirection !== direction && now - nearbyBuilt > 300) watchNearby()
 }
 
 function distance(stage: HTMLElement) {
@@ -57,7 +110,8 @@ async function enqueue(stage: HTMLElement) {
   const load = DESIGNS[entry.id]
   // A failed request is tried again when the stage comes near the next time.
   const design = await load?.().catch(() => null)
-  if ((load && !design) || stages.get(stage) !== entry || !(visible.get(stage)! >= 0.15)) return
+  // Still wanted if it is visible enough, or still in the near zone ahead of the scroll.
+  if ((load && !design) || stages.get(stage) !== entry || !(visible.get(stage)! >= 0.15 || nearby.has(stage))) return
   pending.set(stage, () => (design ? entry.show(design) : frame(stage, entry.id)))
   if (pumping) return
   pumping = true
@@ -70,9 +124,17 @@ function pump() {
   const start = performance.now()
   const still = start - lastScroll > 140
   if (!still && (speed > 0.9 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
-  const queue = [...pending.keys()].map((stage) => ({ stage, gap: distance(stage) })).filter(({gap}) => gap === 0).sort((a, b) => (visible.get(b.stage) ?? 0) - (visible.get(a.stage) ?? 0))
+  // On-screen cards first, then the nearest one ahead of the scroll. An off-screen card only
+  // mounts into a slot nobody visible is using, so early mounting never evicts what is showing.
+  const live = [...stages.values()].filter((entry) => entry.live).length
+  const queue = [...pending.keys()]
+    .map((stage) => ({ stage, gap: distance(stage) }))
+    .filter(({ gap }) => gap === 0 || (gap <= innerHeight * 0.75 && live < maxLive()))
+    .sort((a, b) => a.gap - b.gap || (visible.get(b.stage) ?? 0) - (visible.get(a.stage) ?? 0))
+  if (!queue.length) return void (pumping = false)
   for (const { stage, gap } of queue) {
-    if (gap && !still) break
+    // A card mounted earlier in this same pass may have taken the last slot.
+    if (gap && [...stages.values()].filter((entry) => entry.live).length >= maxLive()) break
     const before = performance.now()
     mount(stage)
     lastMount = performance.now()
@@ -101,7 +163,9 @@ function release(stage: HTMLElement) {
   const entry = stages.get(stage)!
   entry.live = false
   scale.unobserve(stage)
-  if (!(entry.id in DESIGNS)) stage.replaceChildren()
+  // Only the frame goes. The placeholder (and any picture) belongs to React and stays under it, so
+  // stopping never leaves a white box behind.
+  if (!(entry.id in DESIGNS)) stage.querySelector(':scope > .mini')?.remove()
 }
 
 // A design made in this browser can hold anyone's code, so it stays in a sandboxed frame.
@@ -150,12 +214,44 @@ function frame(stage: HTMLElement, id: string) {
   frame.dataset.width = String(width)
   frame.dataset.height = String(height)
   frame.srcdoc = previewDocument(item, undefined, resting())
-  stage.replaceChildren(frame)
+  stage.querySelector(':scope > .mini')?.remove()
+  stage.append(frame)
 }
 
 let near: IntersectionObserver
+let nearbyObserver: IntersectionObserver
+let nearbyDirection = 1
+let nearbyBuilt = 0
 let scale: ResizeObserver
 let lite = false
+// The near zone: a screen and a half ahead of the scroll, half a screen behind it, and half a
+// screen to either side for shelves that scroll sideways. Cards entering it are warmed; cards
+// leaving it lose any early mount they were queued for.
+function watchNearby() {
+  nearbyObserver?.disconnect()
+  nearbyDirection = direction
+  nearbyBuilt = performance.now()
+  const ahead = Math.round(innerHeight * (lite ? 1 : 1.5))
+  const behind = Math.round(innerHeight * 0.5)
+  const rootMargin = direction > 0 ? `${behind}px 50% ${ahead}px 50%` : `${ahead}px 50% ${behind}px 50%`
+  nearbyObserver = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const stage = target as HTMLElement
+        if (isIntersecting) {
+          nearby.add(stage)
+          warm(stage)
+        } else {
+          nearby.delete(stage)
+          if (!stages.get(stage)?.live) pending.delete(stage)
+        }
+      }
+      schedule()
+    },
+    { rootMargin },
+  )
+  for (const stage of stages.keys()) nearbyObserver.observe(stage)
+}
 function watch() {
   near?.disconnect()
   lite = isLite()
@@ -164,13 +260,23 @@ function watch() {
       for (const { target, intersectionRatio } of entries) {
         const stage = target as HTMLElement
         visible.set(stage, intersectionRatio)
-        if (!intersectionRatio) pending.delete(stage)
+        if (!intersectionRatio) {
+          // Fully gone: stop now and free the slot for the card arriving, rather than at the next
+          // schedule. A queued early mount ahead of the scroll is not this card's to cancel.
+          if (!nearby.has(stage)) pending.delete(stage)
+          const entry = stages.get(stage)
+          if (entry?.live && !nearby.has(stage)) {
+            release(stage)
+            if (entry.id in DESIGNS) entry.show(null)
+          }
+        }
       }
       schedule()
     },
     { threshold: [0, 0.15, 0.4, 0.7, 1] },
   )
   for (const stage of stages.keys()) near.observe(stage)
+  watchNearby()
 }
 let started = false
 function start() {
@@ -183,20 +289,27 @@ function start() {
   })
   watch()
   addEventListener('scroll', (e) => { onScroll(e); schedule() }, { passive: true, capture: true })
-  // Frames only know light and dark, so a palette change within one mode costs nothing.
-  onModeChange(() => stages.forEach(({ id, live }, stage) => live && !(id in DESIGNS) && enqueue(stage)))
+  // Frames only know light and dark, so a palette change within one mode costs nothing. The other
+  // theme's pictures near the screen load eagerly now, before the scroll reaches them.
+  onModeChange(() => {
+    stages.forEach(({ id, live }, stage) => live && !(id in DESIGNS) && enqueue(stage))
+    nearby.forEach((stage) => warm(stage, true))
+  })
   subscribeUserData(() => lite !== isLite() && watch())
 }
 // Shows the design with this ID inside an element while it is near the viewport.
 export function observeStage(stage: HTMLElement, id: string, show: Show) {
   if (!started) start()
-  stages.set(stage, { id, show, live: false })
+  stages.set(stage, { id, show, live: false, warmed: false })
   near.observe(stage)
+  nearbyObserver.observe(stage)
   return () => {
     release(stage)
     stages.delete(stage)
     visible.delete(stage)
+    nearby.delete(stage)
     pending.delete(stage)
     near.unobserve(stage)
+    nearbyObserver.unobserve(stage)
   }
 }

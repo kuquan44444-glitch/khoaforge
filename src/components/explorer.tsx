@@ -11,7 +11,7 @@ import { Cards } from './cards'
 import { Entered } from './entered'
 import { Icon } from './icon'
 import { Link } from './link'
-import { Paged, pageOf, readPage, writePage } from './pager'
+import { PAGE_SIZE, Paged, pageOf, readPage, writePage } from './pager'
 import { Select, toOptions } from './select'
 import { CardsSkeleton } from './skeleton'
 import { categoryLabel, useLang, useText } from '../lib/lang'
@@ -135,7 +135,7 @@ function List({ cards, categories, bookmarks, filters, change, page: wanted, onP
         }
       >
         <div id="results">
-          {known ? <Cards items={visible} /> : <CardsSkeleton count={4} />}
+          {known ? <Cards items={visible} reelItems={shown} reelOffset={(page - 1) * PAGE_SIZE} /> : <CardsSkeleton count={4} />}
           {ready && !shown.length && (
             <Link className="pill pill-main mt-4" href="/components/">
               Khám phá tất cả
