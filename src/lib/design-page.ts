@@ -34,6 +34,11 @@ function sheet(css: string) {
   return made
 }
 const STILL = '*, ::before, ::after { animation: none !important; transition: none !important; }'
+// iOS Safari zooms the whole page when a focused field's font is under 16px, and in the
+// fixed full-screen reel that zoom never settles back. Lucian's gallery has no guard for
+// this (viewport initial-scale=1, designs scaled by transform), so the guard lives here.
+const FIELD =
+  "input:not([type='checkbox'],[type='radio'],[type='range'],[type='color'],[type='file'],[type='hidden'],[type='button'],[type='submit'],[type='reset'],[type='image']),textarea,select,[contenteditable]"
 // What happens in a design stays there. Keys typed in its fields are not shortcuts of the site.
 const PRIVATE = ['keydown', 'keyup', 'keypress', 'click', 'dblclick', 'contextmenu', 'pointerdown', 'mousedown', 'input', 'change', 'copy', 'cut', 'paste']
 
@@ -183,6 +188,15 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
   body.innerHTML = design.html
   root.append(body)
   shadow.replaceChildren(root)
+  // On touch devices a text field under 16px makes iOS zoom the page on focus. Raise only
+  // those fields to 16px; a design's larger field fonts and layout stay as drawn. Fields a
+  // design creates later are caught on focus, before typing starts.
+  const guardField = (field: Element) => {
+    const el = field as HTMLElement
+    if (matchMedia('(pointer:coarse)').matches && parseFloat(getComputedStyle(el).fontSize) < 16) el.style.fontSize = '16px'
+  }
+  shadow.querySelectorAll(FIELD).forEach(guardField)
+  shadow.addEventListener('focusin', (e) => (e.target as Element).matches?.(FIELD) && guardField(e.target as Element), { signal })
 
   for (const type of PRIVATE) shadow.addEventListener(type, (e) => e.stopPropagation(), { signal })
   shadow.addEventListener('wheel', (e) => e.defaultPrevented && e.stopPropagation(), { signal })

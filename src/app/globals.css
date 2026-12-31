@@ -1972,4 +1972,12 @@ html.reduce {
   }
 }
 
+/* iOS zooms the page when a focused field is under 16px; the site's own fields included. */
+@media (pointer: coarse) {
+  :is(.filters, .field) :is(input:not([type='range'], [type='checkbox'], [type='radio']), select, textarea),
+  .help-find input {
+    font-size: 16px;
+  }
+}
+
 /* Be Vietnam Pro · SIL OFL 1.1 · OFL.txt */
