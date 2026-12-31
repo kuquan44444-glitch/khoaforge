@@ -322,3 +322,15 @@ body[data-view="reel"]{overscroll-behavior:none}
 [data-theme='light'] .g-stage .stage.is-poster .picture-dark{display:none}
 :root:not([data-theme='light']) .g-stage .stage.is-poster .picture-light{display:none}
 .stage[data-mode='dark'] .g-stage .picture-light{display:none}
+/* Đợt 2b: fixed frames, LQIP fallback, poster→live crossfade. */
+.g-tile{contain-intrinsic-size:auto 560px}
+.g-stage{contain-intrinsic-size:auto 480px}
+.g-stage>.stage{aspect-ratio:1.44;contain:layout paint}
+.g-stage .stage-placeholder{display:block;position:absolute;inset:18px;border-radius:14px;background:linear-gradient(var(--ph-angle,135deg),hsl(var(--ph-hue,250) 45% 27%),hsl(var(--ph-hue2,298) 50% 16%));opacity:.55}
+[data-theme='light'] .g-stage .stage-placeholder{background:linear-gradient(var(--ph-angle,135deg),hsl(var(--ph-hue,250) 72% 84%),hsl(var(--ph-hue2,298) 68% 68%))}
+.g-stage .stage.is-poster .picture{opacity:0;transition:opacity .28s ease}
+.g-stage .stage.is-poster .picture.is-loaded{opacity:1}
+.g-stage .stage.has-live .mini{opacity:0;transition:opacity .28s ease}
+.g-stage .stage.is-live-ready .mini{opacity:1}
+.g-stage .stage.is-live-ready .picture{opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s .28s}
+.badge-picture{aspect-ratio:4/1;contain-intrinsic-size:auto 32px;object-fit:contain}

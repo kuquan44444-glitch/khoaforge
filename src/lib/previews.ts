@@ -25,10 +25,13 @@ interface Entry {
   show: Show
   live: boolean
   warmed: boolean
+  strict: boolean
 }
-// Lite/iPhone gets one live card at a time (the most visible); every other
-// card stays on its poster. Desktop keeps a modest cap too.
-const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 1 : 8)
+// Templates are the heavy lane: lite/iPhone keeps one live card there. Components and
+// the rest of the site keep two, so readiness does not feel cut back; posters overscan
+// separately either way. Desktop keeps a modest cap.
+const liteCap = (strict: boolean) => (strict ? 1 : 2)
+const maxLive = (strict = false) => (isLite() || matchMedia('(pointer: coarse)').matches ? liteCap(strict) : 8)
 let overlayPaused = overlayHeld()
 const stages = new Map<HTMLElement, Entry>()
 const visible = new Map<HTMLElement, number>()
@@ -52,16 +55,17 @@ function schedule() {
     // Run live once enough of the card is visible; a card already running keeps its slot while a
     // fair part of it is still on the screen.
     const ranked = [...visible.entries()].filter(([stage, ratio]) => ratio >= 0.6 || ratio * stage.offsetHeight >= innerHeight * 0.5 || (stages.get(stage)?.live && ratio >= 0.15)).sort((a, b) => b[1] - a[1])
-    const keep = new Set(ranked.slice(0, maxLive()).map(([stage]) => stage))
+    const cap = maxLive(ranked.some(([stage]) => stages.get(stage)?.strict))
+    const keep = new Set(ranked.slice(0, cap).map(([stage]) => stage))
     // A slot nobody on the screen needs goes to the nearest card the scroll is heading for, so it
     // is already mounted when it arrives instead of flashing its placeholder. It never takes a
     // slot from a card that is visible enough to run.
-    if (!lite && keep.size < maxLive()) {
+    if (!lite && keep.size < cap) {
       const ahead = [...nearby]
         .filter((stage) => !keep.has(stage) && stages.has(stage) && aheadDistance(stage) <= innerHeight * 0.75)
         .sort((a, b) => aheadDistance(a) - aheadDistance(b))
       for (const stage of ahead) {
-        if (keep.size >= maxLive()) break
+        if (keep.size >= cap) break
         keep.add(stage)
       }
     }
@@ -73,15 +77,21 @@ function schedule() {
 }
 // Warm a card in the near zone: fetch the picture the theme shows and load the design's chunk, so
 // mounting later is instant. Nothing runs yet; that waits for the visible ratio and a free slot.
+function warmPicture(stage: HTMLElement) {
+  for (const picture of stage.querySelectorAll<HTMLImageElement>('.picture')) {
+    // The other theme's picture is display:none and stays unloaded until the theme flips.
+    if (!picture.clientWidth) continue
+    picture.loading = 'eager'
+    picture.fetchPriority = 'low'
+    if (!picture.complete) void picture.decode?.().catch(() => null)
+  }
+}
 function warm(stage: HTMLElement, force = false) {
   if (overlayPaused) return
   const entry = stages.get(stage)
   if (!entry || (entry.warmed && !force)) return
   entry.warmed = true
-  for (const picture of stage.querySelectorAll<HTMLImageElement>('.picture')) {
-    // The other theme's picture is display:none and stays unloaded until the theme flips.
-    if (picture.clientWidth && !picture.complete) picture.loading = 'eager'
-  }
+  warmPicture(stage)
   if (!lite) void DESIGNS[entry.id]?.().catch(() => null)
 }
 const pending = new Map<HTMLElement, () => void>()
@@ -102,7 +112,7 @@ function onScroll({ target }: Event) {
   lastScroll = now
   // Turn the near zone around when the scroll does, but not on every bounce of a rubber band.
   if (Math.abs(moved) > 2) direction = moved > 0 ? 1 : -1
-  if (nearbyDirection !== direction && now - nearbyBuilt > 300) watchNearby()
+  if (nearbyDirection !== direction && now - nearbyBuilt > 300) { watchNearby(); watchPosters() }
 }
 
 function distance(stage: HTMLElement) {
@@ -139,12 +149,12 @@ function pump() {
   const live = [...stages.values()].filter((entry) => entry.live).length
   const queue = [...pending.keys()]
     .map((stage) => ({ stage, gap: distance(stage) }))
-    .filter(({ gap }) => gap === 0 || (!lite && gap <= innerHeight * 0.75 && live < maxLive()))
+    .filter(({ stage, gap }) => gap === 0 || (!lite && gap <= innerHeight * 0.75 && live < maxLive(stages.get(stage)?.strict)))
     .sort((a, b) => a.gap - b.gap || (visible.get(b.stage) ?? 0) - (visible.get(a.stage) ?? 0))
   if (!queue.length) return void (pumping = false)
   for (const { stage, gap } of queue) {
     // A card mounted earlier in this same pass may have taken the last slot.
-    if (gap && [...stages.values()].filter((entry) => entry.live).length >= maxLive()) break
+    if (gap && [...stages.values()].filter((entry) => entry.live).length >= maxLive(stages.get(stage)?.strict)) break
     const before = performance.now()
     mount(stage)
     lastMount = performance.now()
@@ -159,7 +169,7 @@ function mount(stage: HTMLElement) {
   const draw = pending.get(stage)!
   pending.delete(stage)
   const others = [...stages].filter(([s, { live }]) => live && s !== stage).map(([s]) => s)
-  if (others.length >= maxLive()) {
+  if (others.length >= maxLive(stages.get(stage)?.strict)) {
     const far = others.reduce((a, b) => (distance(b) > distance(a) ? b : a))
     const { id, show } = stages.get(far)!
     release(far)
@@ -247,6 +257,7 @@ function frame(stage: HTMLElement, id: string) {
 
 let near: IntersectionObserver
 let nearbyObserver: IntersectionObserver
+let posterObserver: IntersectionObserver
 let nearbyDirection = 1
 let nearbyBuilt = 0
 let scale: ResizeObserver
@@ -279,6 +290,21 @@ function watchNearby() {
   )
   for (const stage of stages.keys()) nearbyObserver.observe(stage)
 }
+// Poster overscan is deliberately wider than the live near zone: bitmaps for the next
+// few cards load and decode ahead of the scroll, and cards just passed keep theirs.
+function watchPosters() {
+  posterObserver?.disconnect()
+  const ahead = Math.round(innerHeight * 2.2)
+  const behind = Math.round(innerHeight * 0.9)
+  const rootMargin = direction > 0 ? `${behind}px 50% ${ahead}px 50%` : `${ahead}px 50% ${behind}px 50%`
+  posterObserver = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) if (isIntersecting) warmPicture(target as HTMLElement)
+    },
+    { rootMargin },
+  )
+  for (const stage of stages.keys()) posterObserver.observe(stage)
+}
 function watch() {
   near?.disconnect()
   lite = isLite()
@@ -304,6 +330,7 @@ function watch() {
   )
   for (const stage of stages.keys()) near.observe(stage)
   watchNearby()
+  watchPosters()
 }
 let started = false
 function start() {
@@ -341,9 +368,10 @@ function start() {
 // Shows the design with this ID inside an element while it is near the viewport.
 export function observeStage(stage: HTMLElement, id: string, show: Show) {
   if (!started) start()
-  stages.set(stage, { id, show, live: false, warmed: false })
+  stages.set(stage, { id, show, live: false, warmed: false, strict: location.pathname.includes('/templates') })
   near.observe(stage)
   nearbyObserver.observe(stage)
+  posterObserver.observe(stage)
   return () => {
     release(stage)
     stages.delete(stage)
@@ -352,5 +380,6 @@ export function observeStage(stage: HTMLElement, id: string, show: Show) {
     pending.delete(stage)
     near.unobserve(stage)
     nearbyObserver.unobserve(stage)
+    posterObserver.unobserve(stage)
   }
 }

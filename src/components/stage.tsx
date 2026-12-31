@@ -36,6 +36,8 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
   // altogether, leaving the placeholder gradient until the live design mounts.
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set())
   const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set())
+  const [retry, setRetry] = useState<ReadonlySet<string>>(() => new Set())
+  const [liveReady, setLiveReady] = useState(false)
   const mark = (set: typeof setLoaded, picture: string) =>
     set((seen) => (seen.has(picture) ? seen : new Set(seen).add(picture)))
   const [Design, setDesign] = useState<DesignComponent | null>(null)
@@ -46,10 +48,17 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
     return observeStage(stage.current!, id, (design) =>
       flushSync(() => {
         setDesign(() => design)
-        if (!design) setWanted(false)
+        if (!design) { setWanted(false); setLiveReady(false) }
       }),
     )
   }, [id])
+  // Keep the poster up until the live design has painted two frames, then crossfade.
+  useEffect(() => {
+    if (!Design) return
+    let second = 0
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setLiveReady(true)) })
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
+  }, [Design])
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pointer = useRef<PointerEvent>(null)
@@ -94,7 +103,7 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
     },
   }
   return (
-    <div className={'stage' + (pictured && !Design ? ' is-poster' : '')} ref={stage} data-preview={id} data-mode={ownMode} style={{ ...placeholder(id), ...hueVars(id) }} {...(pictured && !Design && events)}>
+    <div className={'stage' + (pictured ? ' is-poster' : '') + (Design ? ' has-live' : '') + (liveReady ? ' is-live-ready' : '')} ref={stage} data-preview={id} data-mode={ownMode} style={{ ...placeholder(id), ...hueVars(id) }} {...(pictured && !Design && events)}>
       <span className="stage-placeholder" aria-hidden="true" />
       {/* The style sheet shows the one for the theme, and the browser does not load the other. */}
       {pictured &&
@@ -104,15 +113,19 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className={'picture picture-' + shade + (loaded.has(`${id}:${shade}`) ? ' is-loaded' : '')}
-              src={previewPicture(id, shade)}
+              src={previewPicture(id, shade) + (retry.has(`${id}:${shade}`) ? '?retry=1' : '')}
               alt=""
               width={640}
               height={444}
-              loading="lazy"
+              loading="eager" fetchPriority="low"
               decoding="async"
               draggable={false}
               onLoad={() => mark(setLoaded, `${id}:${shade}`)}
-              onError={() => mark(setBroken, `${id}:${shade}`)}
+              onError={() => {
+                const key = `${id}:${shade}`
+                if (!retry.has(key)) setTimeout(() => mark(setRetry, key), 800)
+                else mark(setBroken, key)
+              }}
               ref={(picture) => {
                 // It can finish, or fail, before React listens.
                 if (!picture?.complete) return
