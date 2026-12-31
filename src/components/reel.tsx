@@ -207,7 +207,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
                 {p === cur && LiveDesign ? (
                   <LiveDesign mode={mode} className="mini" />
                 ) : p === cur && live?.id === it.id ? (
-                  <Preview item={live} mode={mode} />
+                  <Preview item={live} mode={mode} clear />
                 ) : null}
               </div>
               <div className="g-slide-meta">

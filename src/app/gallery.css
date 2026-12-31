@@ -262,7 +262,7 @@ body[data-view="reel"] .g-hud{opacity:1;transform:none;visibility:visible;transi
 @media (max-width:700px){.g-grid{--cols:1;--g-row:560px}}
 .g-tile button,.g-reel button,.g-hud button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .g-stage>.stage{position:absolute;inset:0;aspect-ratio:auto;border:0;border-radius:12px}
-.g-slide-stage .live{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:20px;background:var(--ux-page)}
+.g-slide-stage .live{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:20px;background:transparent}
 body[data-view="reel"]{overflow:hidden}
 .g-reel{color:var(--ux-ink)}
 .g-cap-t{text-decoration:none}
@@ -302,13 +302,15 @@ body[data-view="reel"] main,body[data-view="reel"] footer{visibility:hidden}
 .g-ghost::after{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ux-accent);opacity:0}
 .g-ghost.is-tap::after{animation:g-tap .55s ease-out}
 @keyframes g-tap{0%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
-.g-stage{background:var(--ux-page)}
 .g-stage::before{content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
   background:
     radial-gradient(38% 44% at 30% 36%,color-mix(in oklab,var(--h,#7B61FF) var(--g-glow),transparent),transparent 72%),
     radial-gradient(34% 40% at 72% 64%,color-mix(in oklab,var(--h2,#3D8BFF) calc(var(--g-glow) * .8),transparent),transparent 72%),
     radial-gradient(28% 34% at 62% 22%,color-mix(in oklab,#22C3A6 calc(var(--g-glow) * .35),transparent),transparent 72%)}
-.g-stage>.stage{background:transparent}
+.g-stage>.stage{background:transparent;border:0}
+/* Baked preview pictures carry their own opaque page colour; in the gallery the live
+   design floats on the glow instead, as on Lucian, so the picture never shows as a box. */
+.g-stage .picture{display:none}
 .stage .stage-placeholder{display:none}
 .g-slide-stage{background:transparent}
 body[data-view="reel"]{overscroll-behavior:none}

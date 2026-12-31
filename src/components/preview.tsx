@@ -8,14 +8,20 @@ import { Button } from './button'
 interface PreviewProps extends ComponentProps<'iframe'> {
   item: Source
   mode?: Mode
+  // Float on the reel glow: no opaque page colour behind the design (its own still wins).
+  clear?: boolean
 }
 // A design running in its sandbox. It starts again when the design or the theme changes.
-export function Preview({ item, mode, className = 'live', ref, ...props }: PreviewProps) {
+export function Preview({ item, mode, clear, className = 'live', ref, ...props }: PreviewProps) {
   const own = useRef<HTMLIFrameElement>(null)
   const { id, name, html, css, javascript } = item
   useEffect(() => {
-    own.current!.srcdoc = previewDocument({ id, name, html, css, javascript }, mode)
-  }, [id, name, html, css, javascript, mode])
+    own.current!.srcdoc = previewDocument(
+      { id, name, html, css, javascript },
+      mode,
+      clear ? '<style>html,html>body{background:transparent}</style>' : '',
+    )
+  }, [id, name, html, css, javascript, mode, clear])
   return (
     <iframe
       ref={(frame) => {

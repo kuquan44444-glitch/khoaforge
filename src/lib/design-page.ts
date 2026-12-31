@@ -162,7 +162,11 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
   const { signal } = controller
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' })
   const palette = new CSSStyleSheet()
-  shadow.adoptedStyleSheets = [sheet(BASE), palette, sheet(design.css), ...(still ? [sheet(STILL)] : [])]
+  // In a gallery tile or the full reel the design floats on the slide glow, as on Lucian:
+  // the base canvas colour must not paint an opaque white/black box over it. This sheet sits
+  // before the design's own CSS, so a background the design itself sets still wins.
+  const clear = host.classList.contains('mini') ? [sheet('kf-page,kf-body{background:transparent}')] : []
+  shadow.adoptedStyleSheets = [sheet(BASE), palette, ...clear, sheet(design.css), ...(still ? [sheet(STILL)] : [])]
   const root = document.createElement('kf-page')
   const body = document.createElement('kf-body')
   root.dataset.page = ''
