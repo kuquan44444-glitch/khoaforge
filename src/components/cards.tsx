@@ -18,6 +18,7 @@ import { save, useUserData } from '../lib/user-data'
 import { categoryLabel, useLang, useText } from '../lib/lang'
 import { G, GICON, promptOf, Reel } from './reel'
 import { Stage } from './stage'
+import { hueVars } from '../lib/demo-player'
 
 type Pick = 'prompt' | 'code'
 
@@ -55,7 +56,7 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
     notify((saved ? 'Đã bỏ lưu ' : 'Đã lưu ') + item.name)
   }
   return (
-    <article className="g-tile" data-stage={stageMode ?? undefined}>
+    <article className="g-tile" data-stage={stageMode ?? undefined} style={hueVars(item.id)}>
       <div className="g-stage" data-theme={stageMode ?? undefined}>
         <Stage id={item.id} mode={stageMode ?? undefined} />
       </div>

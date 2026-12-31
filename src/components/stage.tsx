@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as Pointer } from 'react'
 import { flushSync } from 'react-dom'
 import { observeStage, previewPicture } from '../lib/previews'
+import { hueVars, playDemo } from '../lib/demo-player'
 import { isLocal } from '../lib/routes'
 import { useMode } from '../lib/themes'
 import type { DesignComponent } from './design'
@@ -54,6 +55,11 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
   const pointer = useRef<PointerEvent>(null)
   const down = useRef<{ x: number; y: number; id: number } | null>(null)
   useEffect(() => () => clearTimeout(timer.current), [])
+  // Lucian demo: ghost cursor plays the design's own @demo steps while it is live.
+  useEffect(() => {
+    if (!Design || !stage.current) return
+    return playDemo(stage.current, id)
+  }, [Design, id])
   // The design hears of the pointer that woke it, and does not wait for the next move.
   useEffect(() => {
     const page = Design && stage.current!.querySelector('.mini')?.shadowRoot?.firstElementChild
@@ -88,7 +94,7 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
     },
   }
   return (
-    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} style={placeholder(id)} {...(pictured && !Design && events)}>
+    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} style={{ ...placeholder(id), ...hueVars(id) }} {...(pictured && !Design && events)}>
       <span className="stage-placeholder" aria-hidden="true" />
       {/* The style sheet shows the one for the theme, and the browser does not load the other. */}
       {pictured &&

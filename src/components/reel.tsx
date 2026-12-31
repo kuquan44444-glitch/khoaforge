@@ -16,6 +16,10 @@ import { itemPath } from '../lib/routes'
 import { setTheme, useMode } from '../lib/themes'
 import type { Card, Item } from '../lib/types'
 import { Preview } from './preview'
+import { hueVars, playDemo } from '../lib/demo-player'
+import { holdScroll, settleScroll } from '../lib/scroll'
+import { DESIGNS } from '../designs/index'
+import type { DesignComponent } from './design'
 import { categoryLabel, useLang, useText } from '../lib/lang'
 
 export const GICON = {
@@ -69,6 +73,9 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
   const total = items.length
   const [cur, setCur] = useState(() => Math.max(0, Math.min(given.length - 1, start)))
   const [live, setLive] = useState<Item | null>(null)
+  const [loadedDesign, setLoadedDesign] = useState<{ id: string; comp: DesignComponent } | null>(null)
+  const LiveDesign = loadedDesign?.id === items[cur]?.id ? loadedDesign.comp : null
+  const stageRef = useRef<HTMLDivElement>(null)
   // Real slide height (100dvh, min 560px on wide screens — see gallery.css).
   // Estimated for the first render so the spacers are sized before measuring.
   const [slideH, setSlideH] = useState(() =>
@@ -104,6 +111,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     // home shelf/section whose entry animation (transform) would turn
     // position:fixed into section-relative — the split-screen bug on Home.
     const scrollY = window.scrollY
+    const releaseScroll = holdScroll()
     document.body.dataset.view = 'reel'
     const el = reel.current!
     const measure = () => {
@@ -115,7 +123,15 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     return () => {
       removeEventListener('resize', measure)
       delete document.body.dataset.view
-      window.scrollTo({ top: scrollY, behavior: 'auto' })
+      // Kill reel momentum + Lenis glide, land exactly where the grid was, and
+      // re-assert for a few frames while live previews remount behind.
+      settleScroll()
+      releaseScroll()
+      const restore = () => window.scrollTo({ top: scrollY, behavior: 'auto' })
+      restore()
+      requestAnimationFrame(restore)
+      setTimeout(restore, 120)
+      setTimeout(() => { restore(); settleScroll() }, 350)
     }
   }, [])
   // Place the opening slide, and keep the current slide aligned when the real
@@ -126,6 +142,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
   }, [slideH])
   useEffect(() => {
     let on = true
+    DESIGNS[items[cur].id]?.().then((d) => on && setLoadedDesign({ id: items[cur].id, comp: d })).catch(() => {})
     loadLibrary().then(() => on && setLive(findItem(items[cur].id) ?? null))
     return () => {
       on = false
@@ -146,6 +163,10 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
   }, [cur, goTo, total, onClose])
+  useEffect(() => {
+    if (!LiveDesign || !stageRef.current) return
+    return playDemo(stageRef.current, items[cur].id)
+  }, [LiveDesign, cur, items])
   const item = items[cur]
   if (!item) return null
   // Only this window is in the DOM; the spacers stand in for the rest, so
@@ -179,11 +200,15 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
               aria-label={it.name}
               aria-hidden={p !== cur || undefined}
               inert={p !== cur}
-              style={{ '--h': hue(it.id, 210), '--h2': hue(it.id, 40) } as React.CSSProperties}
+              style={hueVars(it.id) ?? ({ '--h': hue(it.id, 210), '--h2': hue(it.id, 40) } as React.CSSProperties)}
             >
               <div className="g-slide-bg" aria-hidden="true" />
-              <div className="g-slide-stage">
-                {p === cur && live?.id === it.id && <Preview item={live} mode={mode} />}
+              <div className="g-slide-stage" ref={p === cur ? stageRef : undefined}>
+                {p === cur && LiveDesign ? (
+                  <LiveDesign mode={mode} className="mini" />
+                ) : p === cur && live?.id === it.id ? (
+                  <Preview item={live} mode={mode} />
+                ) : null}
               </div>
               <div className="g-slide-meta">
                 <p className="g-slide-kick">
