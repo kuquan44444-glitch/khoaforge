@@ -113,9 +113,9 @@ export function Header() {
   const unread = user.notes.filter((n) => !n.read).length
   const badge = initials(user.prefs.name)
   // Registering starts on the sign-in page.
-  const own: (readonly [string, string])[] = guest ? [['/login/', tx('signIn')]] : [['/profile/', tx('profile')], ['/bookmarks/', tx('saved')]]
+  const own: (readonly [string, string])[] = guest ? [['/login/', tx('signIn')]] : [['/profile/', tx('profile')]]
   return (
-    <header className={'sticky top-0 z-40 border-b border-line' + (scrolled ? ' scrolled' : '')}>
+    <header className={'sticky top-0 z-40 floating-header' + (scrolled ? ' scrolled' : '')}>
       <div className="bar flex items-center">
         <Logo current={page === ''} />
         <WideNav page={page}>{links(MAIN)}</WideNav>
@@ -125,33 +125,7 @@ export function Header() {
             <span>{tx('search')}</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button type="button" className="ib" data-do="lang" aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt'} title={lang === 'vi' ? 'English' : 'Tiếng Việt'} onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')} style={{ fontSize: 12, fontWeight: 700 }}>
-            {lang === 'vi' ? 'EN' : 'VI'}
-          </button>
           <ThemeToggle />
-          {!guest && (
-            <Link href="/bookmarks/" className="ib" aria-label="Đã lưu" aria-current={current('/bookmarks')}>
-              <Icon name="bookmark" lively />
-              <sup id="saved-count">{user.saves.length || ''}</sup>
-            </Link>
-          )}
-          <button type="button" className="ib" data-do="bell" aria-label="Thông báo" onClick={() => setPanel('bell')}>
-            <Icon name="bell" lively />
-            <sup id="unread">{unread || ''}</sup>
-          </button>
-          {guest ? (
-            <Link href="/login/" className="sign-in" onClick={rememberPage} aria-current={current('/login')}>
-              {tx('signIn')}
-            </Link>
-          ) : accounts ? (
-            <button type="button" className="avatar" ref={userButton} data-do="user" aria-expanded={popup === 'user'} aria-label={badge + ' · Tài khoản và cài đặt'} title="Tài khoản và cài đặt" onClick={(e) => toggle('user', e.detail)}>
-              {badge}
-            </button>
-          ) : (
-            <Link href="/profile/" className="avatar" aria-label={badge + ' · Hồ sơ và cài đặt'} title="Hồ sơ và cài đặt" aria-current={current('/profile')}>
-              {badge}
-            </Link>
-          )}
           <button type="button" className="ib compact" ref={menuButton} data-do="menu" aria-expanded={popup === 'menu'} aria-label="Menu" onClick={(e) => toggle('menu', e.detail)}>
             <Icon name="menu" size={22} lively />
           </button>
@@ -159,6 +133,17 @@ export function Header() {
         <nav className="pop step" id="menu" aria-label="Menu di động" ref={menu} hidden={popup !== 'menu'} onPointerOver={mark} onFocus={mark}>
           <i className="thumb" />
           {links([...MAIN, ['/', tx('home')], ...own])}
+          <div className="menu-icons">
+            <Link href="/bookmarks/" aria-label={tx('saved')} aria-current={current('/bookmarks')} onClick={() => setPopup(null)}>
+              <Icon name="bookmark" lively />{user.saves.length ? <sup>{user.saves.length}</sup> : null}
+            </Link>
+            <button type="button" aria-label="Thông báo" onClick={() => { setPopup(null); setPanel('bell') }}>
+              <Icon name="bell" lively />{unread ? <sup>{unread}</sup> : null}
+            </button>
+            <button type="button" aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt'} onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+            </button>
+          </div>
         </nav>
         {accounts && !guest && (
           <nav className="pop step" id="user" aria-label="Tài khoản" ref={userMenu} hidden={popup !== 'user'} onPointerOver={mark} onFocus={mark}>

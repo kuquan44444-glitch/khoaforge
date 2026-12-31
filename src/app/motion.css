@@ -764,3 +764,26 @@ footer a {
   content-visibility: auto;
   contain-intrinsic-size: auto 142px;
 }
+
+/* Floating transparent header: no topbar surface, only logo + icons. */
+header.floating-header{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none}
+header.floating-header .bar{pointer-events:none}
+header.floating-header .logo,header.floating-header .actions,header.floating-header .pop{pointer-events:auto}
+header.floating-header nav.wide{display:none}
+header.floating-header .compact{display:inline-flex}
+header.floating-header .find{width:40px;height:40px;padding:0;margin:0;background:transparent!important}
+header.floating-header .find span,header.floating-header .find kbd{display:none}
+header.floating-header .ib,header.floating-header .sign-in{background:transparent!important;border:0!important;box-shadow:none!important}
+header.floating-header .sign-in{color:var(--c-ink);padding:0 8px;margin-left:2px}
+header.floating-header .ib:hover,header.floating-header .find:hover{background:color-mix(in srgb,var(--c-ink) 8%,transparent)!important}
+.logo{font-size:28px;gap:0;margin-left:-8px}header.floating-header .bar{width:calc(100% - 16px)}.logo-word{font-weight:800;letter-spacing:-.045em;color:#0f2f5f}:root:not([data-theme="light"]) .logo-word{color:#fff}
+.logo-word span{color:#0284c7}:root:not([data-theme="light"]) .logo-word span{color:#38bdf8}
+@media (max-width:375px){.bar .logo svg{display:block}.logo-word{font-size:19px}}
+header.floating-header .pop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+header.floating-header .menu-icons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--c-line)}
+header.floating-header .menu-icons a,header.floating-header .menu-icons button{position:relative;display:flex;align-items:center;justify-content:center;width:auto;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c-ink) 6%,transparent)}
+header.floating-header .menu-icons sup{position:absolute;top:3px;right:calc(50% - 18px)}
+header.floating-header .actions{gap:14px}
+header.floating-header .find,header.floating-header .ib{width:44px;min-width:44px;height:44px;flex:none}
+header.floating-header .actions>*{margin:0!important}
+header.floating-header [data-do="menu"],header.floating-header [data-do="menu"]:hover,header.floating-header [data-do="menu"]:focus-visible{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
