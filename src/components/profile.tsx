@@ -148,7 +148,7 @@ export function Profile({ librarySize }: { librarySize: string }) {
           id="look"
           icon="palette"
           title="Giao diện"
-          text={`Đang dùng ${theme?.name ?? 'theo hệ thống'}. Kéo dây đèn trên thanh đầu trang để đổi nhanh sáng và tối.`}
+          text={`Đang dùng ${theme?.name ?? 'theo hệ thống'}. Bấm biểu tượng mặt trời/mặt trăng trên thanh đầu trang để đổi nhanh sáng và tối.`}
         >
           <div className="swatches" role="radiogroup" aria-label="Giao diện">
             <Swatch id="auto" name="Theo hệ thống" background="linear-gradient(120deg,#0a0a0a 50%,#fafafa 50%)" />

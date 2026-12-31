@@ -535,7 +535,7 @@ test('no sideways scrolling, light and dark, from phone to desktop', async (open
     for (const id of ['status', 'custom']) await pick(page, 'selectedBadges', id)
     for (const tab of ['source', 'preview']) {
       await page.click('#g-tab-' + tab)
-      const wide = await page.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((e) => !e.closest('.g-stage, .g-thumb, .g-code, .g-tree, [hidden], #lamp') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.outerHTML.slice(0, 90)))
+      const wide = await page.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((e) => !e.closest('.g-stage, .g-thumb, .g-code, .g-tree, [hidden]') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.outerHTML.slice(0, 90)))
       assert.deepEqual(wide, [], `${width} ${tab}`)
     }
     await page.context().close()

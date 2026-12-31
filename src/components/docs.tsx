@@ -32,7 +32,7 @@ const TOPICS: Topic[] = [
     ['Sao chép icon', <>Trong <Link href="/icons/">Icons</Link>, nhấn icon để xem hoạt ảnh và nhấn nút sao chép ở góc thẻ. Ô định dạng phía trên cho chọn SVG, HTML hoặc SVG động.</>],
   ]],
   ['Giao diện và cài đặt', 'palette', [
-    ['Đổi sáng và tối', 'Kéo dây đèn xuống rồi thả. Chỉ chạm vào đèn thì không đổi. Nếu dùng bàn phím, chuyển tới dây đèn bằng Tab rồi nhấn Enter.'],
+    ['Đổi sáng và tối', 'Bấm biểu tượng mặt trời/mặt trăng trên thanh đầu trang. Nếu dùng bàn phím, chuyển tới nút bằng Tab rồi nhấn Enter.'],
     ['Chọn bảng màu', <>Có 30 giao diện trong <Link href="/themes/">Themes</Link> và {settings}. Chọn Theo hệ thống để đổi theo điện thoại.</>],
     ['Chuyển sang máy khác', <>Vào {settings}, mục Dữ liệu, chọn Tải bản sao lưu. Trên máy mới, chọn Khôi phục và mở tệp đó.</>],
   ]],

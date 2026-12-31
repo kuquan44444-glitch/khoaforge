@@ -1,35 +1,39 @@
-/* Bóng đèn kéo dây */
-#lamp {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 120px;
-  height: 260px;
-  z-index: 41;
+/* Nút mặt trời/mặt trăng đổi sáng, tối trên thanh đầu trang */
+.theme-toggle {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.theme-toggle-icons {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.theme-toggle-icons svg {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.35s var(--spring, ease),
+    rotate 0.45s var(--spring, ease),
+    scale 0.35s var(--spring, ease);
+}
+/* Light: show the moon (tap for dark). Dark: show the sun (tap for light). */
+.theme-toggle[data-mode='light'] .theme-toggle-icons svg:first-child,
+.theme-toggle[data-mode='dark'] .theme-toggle-icons svg:last-child {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
   pointer-events: none;
 }
-/* The cord hangs over the first line of the menus. */
-body:has(.pop:not([hidden])) #lamp {
-  visibility: hidden;
-  /* While it swings, the canvas inside is visible on its own. */
-  opacity: 0;
+.theme-toggle[data-mode='dark'] .theme-toggle-icons svg:first-child,
+.theme-toggle[data-mode='light'] .theme-toggle-icons svg:last-child {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
 }
-#lamp svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-#swing {
-  position: absolute;
-  top: 0;
-  visibility: hidden;
-}
-#lamp.swinging #swing {
-  visibility: visible;
-}
-#lamp.swinging svg {
-  visibility: hidden;
-}
+
 /* Keeps the pointer off the page while it rushes past, see lib/scroll-shield.ts. */
 .scroll-shield {
   position: fixed;
@@ -40,93 +44,7 @@ body:has(.pop:not([hidden])) #lamp {
 .scroll-shield[data-on] {
   pointer-events: auto;
 }
-#pull {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 48px;
-  pointer-events: auto;
-  touch-action: none;
-  cursor: grab;
-  border-radius: 24px;
-}
-#pull:active {
-  cursor: grabbing;
-}
-#cord,
-#arm {
-  stroke: var(--c-ink3);
-  stroke-width: 1.5;
-  fill: none;
-}
-#chain {
-  stroke: var(--c-ink2);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0 5;
-  fill: none;
-}
-#knob {
-  fill: var(--c-ink2);
-}
-#lamp.ready #knob {
-  fill: #f2b01e;
-}
-.cap {
-  fill: var(--c-ink2);
-}
-.glass {
-  fill: var(--c-raise);
-  stroke: var(--c-ink3);
-  stroke-width: 1.2;
-}
-.fil {
-  fill: none;
-  stroke: var(--c-ink3);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.glow {
-  opacity: 0;
-}
-#lamp.on .glass {
-  fill: #ffd866;
-  stroke: #e5a912;
-}
-#lamp.on .fil {
-  stroke: #a45f00;
-}
-#lamp.on .glow {
-  opacity: 1;
-}
-#lamp.on.flicker .glow,
-#lamp.on.flicker .glass {
-  animation: flick 0.5s linear;
-}
-@keyframes flick {
-  0% {
-    opacity: 0.1;
-  }
-  12% {
-    opacity: 1;
-  }
-  22% {
-    opacity: 0.3;
-  }
-  36% {
-    opacity: 1;
-  }
-  46% {
-    opacity: 0.6;
-  }
-  60%,
-  100% {
-    opacity: 1;
-  }
-}
-
-/* Ánh sáng lan ra từ bóng đèn khi bật, thu về khi tắt */
+/* Giao diện mới lan ra từ nút đổi sáng, tối */
 @property --r {
   syntax: '<length>';
   inherits: false;
@@ -136,13 +54,9 @@ body:has(.pop:not([hidden])) #lamp {
   animation-duration: 0.95s;
 }
 ::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-new(lamp) {
+::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-::view-transition-old(lamp) {
-  display: none;
 }
 [data-vt='light']::view-transition-new(root),
 [data-vt='dark']::view-transition-old(root) {
@@ -338,17 +252,6 @@ dialog[open]::backdrop {
   height: 18vw;
   margin: 18px auto 32px;
 }
-#lampSlot {
-  display: block;
-  width: 62px;
-  flex: none;
-}
-#lamp:not([data-ready]) {
-  visibility: hidden;
-}
-#pull {
-  width: 48px;
-}
 .tw {
   display: inline-block;
 }
@@ -517,9 +420,6 @@ dialog[open] {
   }
 }
 @media (max-width: 720px) {
-  #lampSlot {
-    width: 46px;
-  }
   .find {
     width: 32px;
   }

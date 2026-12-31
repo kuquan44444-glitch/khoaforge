@@ -187,7 +187,7 @@ test('cards: designs run in the page and keep to themselves', async (open) => {
 
   // A new theme reaches the cards without starting them again.
   await footer.locator('kf-page').evaluate((root) => (root.dataset.mark = '1'))
-  await page.focus('#pull')
+  await page.focus('[data-do=switch]')
   await page.keyboard.press('Enter')
   await page.locator('[data-preview=skyline-footer] kf-page[data-mark][data-theme=light]').waitFor()
 })
@@ -237,15 +237,14 @@ test('the interface is there before scripts and before the next page', async (op
   assert.deepEqual(seen, [true, true, true])
 })
 
-test('scrolling: the lamp swings on a canvas, the pointer waits, and everything is back after it', async (open) => {
+test('scrolling: the pointer waits, and everything is back after it', async (open) => {
   const page = await open({}, 'icons/')
   await page.waitForTimeout(1500)
   await page.mouse.move(700, 600)
   await page.evaluate(() => {
-    const seen = { swinging: false, shield: false }
+    const seen = { shield: false }
     Object.assign(window, { seen })
     const look = () => {
-      seen.swinging ||= document.querySelector('#lamp')!.classList.contains('swinging')
       seen.shield ||= document.querySelector('.scroll-shield')!.hasAttribute('data-on')
       requestAnimationFrame(look)
     }
@@ -253,8 +252,8 @@ test('scrolling: the lamp swings on a canvas, the pointer waits, and everything 
   })
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 300)
   await page.waitForFunction(() => scrollY > 900)
-  await page.waitForFunction(() => !document.querySelector('.scroll-shield')!.hasAttribute('data-on') && !document.querySelector('#lamp')!.classList.contains('swinging'))
-  assert.deepEqual(await page.evaluate(() => (window as unknown as { seen: object }).seen), { swinging: true, shield: true })
+  await page.waitForFunction(() => !document.querySelector('.scroll-shield')!.hasAttribute('data-on'))
+  assert.deepEqual(await page.evaluate(() => (window as unknown as { seen: object }).seen), { shield: true })
   // Every icon on the screen has appeared, and none keeps an animation.
   await page.waitForFunction(() => {
     const shown = [...document.querySelectorAll('#symbols article')].filter((e) => e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight - 20)
@@ -350,7 +349,7 @@ test('guests: pages and buttons that need an account lead to signing in', async 
   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('khoaforge:likes'), localStorage.getItem('khoaforge:saves')]), [null, null])
 })
 
-test('themes: choose, keep without a flash, and the lamp', async (open) => {
+test('themes: choose, keep without a flash, and the sun/moon toggle', async (open) => {
   const page = await open({}, 'themes/')
   const dark = await theme(page)
   await page.click('[data-do=theme-ocean]')
@@ -365,10 +364,10 @@ test('themes: choose, keep without a flash, and the lamp', async (open) => {
   const [first, now] = await page.evaluate(() => [(window as { first?: string }).first, getComputedStyle(document.documentElement).backgroundColor])
   assert.equal(first, now)
   assert.equal(await theme(page), ocean)
-  await page.focus('#pull')
+  await page.focus('[data-do=switch]')
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
-  // The cord does nothing while the last change still spreads.
+  // The toggle does nothing while the last change still spreads.
   await page.waitForFunction(() => !document.documentElement.dataset.vt)
   await page.waitForTimeout(900)
   await page.keyboard.press('Enter')
@@ -578,7 +577,7 @@ test('no page is wider than the screen, and every control has a name', async (op
     const page = await open({ viewport: { width, height }, hasTouch: width < 800, isMobile: width < 800, reducedMotion: 'reduce' })
     for (const address of PAGES) {
       await page.goto(ADDRESS + address)
-      const wide = await page.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].filter((e) => !e.closest('.stage, .canvas, pre, [hidden], #lamp, #matrix') && e.getBoundingClientRect().right > innerWidth + 1 && document.documentElement.scrollWidth > innerWidth).map((e) => e.outerHTML.slice(0, 90)))
+      const wide = await page.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].filter((e) => !e.closest('.stage, .canvas, pre, [hidden], #matrix') && e.getBoundingClientRect().right > innerWidth + 1 && document.documentElement.scrollWidth > innerWidth).map((e) => e.outerHTML.slice(0, 90)))
       assert.deepEqual(wide, [], `${address} at ${width}`)
       const nameless = await page.evaluate(() =>
         [...document.querySelectorAll('a, button, input, select, textarea, iframe')]

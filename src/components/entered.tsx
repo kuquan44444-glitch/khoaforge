@@ -1,6 +1,5 @@
 'use client'
 import { useLayoutEffect } from 'react'
-import { lampStore } from './lamp'
 import { enterPage } from '../lib/motion/entry'
 import { startAtTop } from '../lib/scroll'
 
@@ -23,7 +22,6 @@ export function Arrived() {
 export function Entered() {
   useLayoutEffect(() => {
     enterPage(first)
-    lampStore.get()?.place()
     // After following a link, keyboards and screen readers continue at the new page, and it
     // opens at its start.
     if (!first) {

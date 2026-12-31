@@ -12,6 +12,7 @@ import { Link } from './link'
 import { Logo } from './logo'
 import { Notifications } from './notifications'
 import { Search } from './search'
+import { ThemeToggle } from './theme-toggle'
 
 const MAIN = [['/templates/', 'Templates'], ['/components/', 'Components'], ['/themes/', 'Themes'], ['/icons/', 'Icons'], ['/badges/', 'Badges'], ['/generator/', 'Generator'], ['/docs/', 'Docs']] as const
 const OWN = [['/profile/', 'Hồ sơ & cài đặt'], ['/bookmarks/', 'Đã lưu']] as const
@@ -121,7 +122,7 @@ export function Header() {
             <span>Tìm kiếm…</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <span id="lampSlot" aria-hidden="true" />
+          <ThemeToggle />
           {!guest && (
             <Link href="/bookmarks/" className="ib" aria-label="Đã lưu" aria-current={current('/bookmarks')}>
               <Icon name="bookmark" lively />

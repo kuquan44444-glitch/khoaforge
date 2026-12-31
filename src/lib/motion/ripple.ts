@@ -3,7 +3,7 @@ import { isStill } from '../device.ts'
 const last = new WeakMap<Element, number>()
 // A wave that starts where the pointer enters a button.
 export function ripple(e: PointerEvent) {
-  const button = (e.target as Element).closest<HTMLElement>('button:not(#pull,[data-play]),a.pill,.chip,.pop a,.tool,.ib')
+  const button = (e.target as Element).closest<HTMLElement>('button:not([data-play]),a.pill,.chip,.pop a,.tool,.ib')
   if (!button || isStill() || button.matches(':disabled') || button.contains(e.relatedTarget as Node | null)) return
   const now = performance.now()
   if (now - (last.get(button) ?? -Infinity) < 2000) return
