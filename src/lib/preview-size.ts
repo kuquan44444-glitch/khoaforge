@@ -6,6 +6,8 @@ export function previewSize({ id, category }: Pick<LibraryRecord, 'id' | 'catego
   if (template) return [1060, 700]
   return TALL.has(category) || id === 'product-card' ? [510, 380] : [400, 275]
 }
+// A design whose picture is drawn by hand as vector art, not photographed.
+export const pictureExt = (id: string) => (id === 'holiday-calendar' ? 'svg' : 'webp')
 // Lays a page out at that size and scales it to the element around it, like its picture.
 export function fitPage(page: HTMLElement) {
   const { clientWidth: width, clientHeight: height } = page.parentElement!

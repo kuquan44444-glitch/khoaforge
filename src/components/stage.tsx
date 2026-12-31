@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, type PointerEvent as Pointer } from 'react'
 import { flushSync } from 'react-dom'
+import { pictureExt } from '../lib/preview-size'
 import { observeStage } from '../lib/previews'
 import { BASE, isLocal } from '../lib/routes'
 import { useMode } from '../lib/themes'
@@ -66,7 +67,7 @@ export function Stage({ id }: { id: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             className={'picture picture-' + shade}
-            src={`${BASE}/previews/${id}-${shade}.webp`}
+            src={`${BASE}/previews/${id}-${shade}.${pictureExt(id)}`}
             alt=""
             width={640}
             height={444}

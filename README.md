@@ -2,7 +2,7 @@
 
 **Design. Build. Create.** · Đăng Khoa
 
-Thư viện UI tiếng Việt viết bằng TypeScript, Next.js, React và Tailwind CSS. Hiện có 150 component, 80 template, 30 theme và 500 icon SVG.
+Thư viện UI tiếng Việt viết bằng TypeScript, Next.js, React và Tailwind CSS. Hiện có 150 component, 81 template, 30 theme và 500 icon SVG.
 
 ## Chạy local
 
@@ -40,7 +40,7 @@ Website là trang tĩnh (`output: 'export'`), không cần máy chủ Node.js. T
 | `npm run pictures` | Chụp lại ảnh xem trước trong `public/previews/` cho các mẫu mới hoặc đã đổi. Cần Chromium của Playwright, hoặc đặt `CHANNEL=chrome` |
 | `npm run test:browser` | Dùng thử bản build trong trình duyệt |
 | `npm run test:account` | Thử các trang tài khoản với bộ giả lập của Firebase. Cần Java 21 trở lên, lần đầu sẽ tải bộ giả lập |
-| `npm run test:library` | So ảnh 230 mẫu gốc với component mà Generator tạo ra và component của website |
+| `npm run test:library` | So ảnh 231 mẫu gốc với component mà Generator tạo ra và component của website |
 
 Ba lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL=chrome` để dùng Chrome có sẵn.
 
@@ -77,7 +77,7 @@ Ctrl+Z hoàn tác, Ctrl+Shift+Z làm lại. **Dự án của tôi** lưu nhiều
 | SDK riêng | Blazor WebAssembly (.NET), Vaadin (Java, Maven), Flutter Web (Dart) |
 | Không cần cài đặt | HTML, CSS, JavaScript |
 
-Generator dùng chính thư viện của KhoSkill: 150 component, 80 template, 30 theme và 500 icon. Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
+Generator dùng chính thư viện của KhoSkill: 150 component, 81 template, 30 theme và 500 icon. Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
 
 ## Dữ liệu và giới hạn
 

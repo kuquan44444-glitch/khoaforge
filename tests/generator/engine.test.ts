@@ -111,10 +111,10 @@ test('every framework can hold the whole library', async () => {
 })
 
 test('the library is complete and its styles stay in their element', () => {
-  assert.deepEqual([TEMPLATE_IDS, COMPONENT_IDS, THEME_IDS, ICON_IDS].map((x) => x.length), [80, 150, 30, 500])
+  assert.deepEqual([TEMPLATE_IDS, COMPONENT_IDS, THEME_IDS, ICON_IDS].map((x) => x.length), [81, 150, 30, 500])
   assert(!TEMPLATE_IDS.some((id) => COMPONENT_IDS.includes(id)))
   const components = [...Object.values(TEMPLATES), ...Object.values(COMPONENTS)]
-  assert.equal(new Set(components.map((x) => x.component.toLowerCase())).size, 230)
+  assert.equal(new Set(components.map((x) => x.component.toLowerCase())).size, 231)
   for (const item of components) {
     const css = itemCss(item)
     assert(css.includes(`@scope (.kf-${item.id})`))

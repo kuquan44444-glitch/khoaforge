@@ -9,6 +9,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { baseCss, designObject, DESIGNS, type Converted } from './build-designs.ts'
+import { pictureExt } from '../src/lib/preview-size.ts'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const OUT = join(ROOT, 'public/previews')
@@ -22,7 +23,7 @@ const LANES = 6
 // The same as fitPage in src/lib/preview-size.ts does in a card.
 const pageWidth = ([width, height]: Converted['size']) => Math.max(width, Math.round(height * SHAPE))
 
-export const pictureNames = (id: string) => MODES.map((mode) => `${id}-${mode}.webp`)
+export const pictureNames = (id: string) => MODES.map((mode) => `${id}-${mode}.${pictureExt(id)}`)
 // Changes whenever the design may look different.
 export const fingerprint = (v: Converted) => createHash('sha256').update(baseCss()).update(designObject(v)).digest('hex').slice(0, 12)
 
@@ -46,7 +47,7 @@ async function main(args: string[]) {
   const old: Record<string, string> = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {}
   const only = args.filter((arg) => !arg.startsWith('--'))
   const missing = (v: Converted) => old[v.id] !== fingerprint(v) || pictureNames(v.id).some((name) => !existsSync(join(OUT, name)))
-  const todo = DESIGNS.filter((v) => (only.length ? only.includes(v.id) : args.includes('--all') || missing(v)))
+  const todo = DESIGNS.filter((v) => pictureExt(v.id) === 'webp' && (only.length ? only.includes(v.id) : args.includes('--all') || missing(v)))
   mkdirSync(OUT, { recursive: true })
   const names = new Set(DESIGNS.flatMap(({ id }) => pictureNames(id)))
   for (const name of readdirSync(OUT)) if (!names.has(name)) rmSync(join(OUT, name))
