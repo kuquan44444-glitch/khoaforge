@@ -282,3 +282,8 @@ body[data-view="reel"] header{visibility:hidden}
   .g-rail{bottom:calc(20px + env(safe-area-inset-bottom))}
   .g-slide-stage{top:calc(64px + env(safe-area-inset-top))}
 }
+
+/* Reel lives in a body portal; lock the page behind it on every route. */
+html:has(body[data-view="reel"]){overflow:hidden}
+body[data-view="reel"] main,body[data-view="reel"] footer{visibility:hidden}
+.g-reel{inset:0;width:100%;height:100dvh}

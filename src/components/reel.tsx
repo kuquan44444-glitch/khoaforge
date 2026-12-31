@@ -8,6 +8,7 @@
    trang lưới), nhưng chỉ cửa sổ slide quanh vị trí hiện tại nằm trong DOM —
    spacer hai đầu giữ nguyên chiều cao cuộn nên vị trí/tổng số vẫn đúng. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { bundle } from '../lib/document'
 import { copy } from '../lib/feedback'
 import { findItem, loadLibrary } from '../lib/library'
@@ -99,6 +100,10 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     [slideH, total],
   )
   useLayoutEffect(() => {
+    // Portal to <body> (below) + lock: the reel must never be trapped inside a
+    // home shelf/section whose entry animation (transform) would turn
+    // position:fixed into section-relative — the split-screen bug on Home.
+    const scrollY = window.scrollY
     document.body.dataset.view = 'reel'
     const el = reel.current!
     const measure = () => {
@@ -110,6 +115,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     return () => {
       removeEventListener('resize', measure)
       delete document.body.dataset.view
+      window.scrollTo({ top: scrollY, behavior: 'auto' })
     }
   }, [])
   // Place the opening slide, and keep the current slide aligned when the real
@@ -146,7 +152,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
   // slide p always sits at p * slideH and the scroll range covers all `total`.
   const from = Math.max(0, cur - WINDOW)
   const to = Math.min(total - 1, cur + WINDOW)
-  return (
+  return createPortal(
     <>
       <div
         className="g-reel"
@@ -252,6 +258,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
         </div>
       </nav>
       <span hidden>{item.id}</span>
-    </>
+    </>,
+    document.body,
   )
 }
