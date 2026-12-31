@@ -1,4 +1,5 @@
 import { BASE } from '../designs/base.ts'
+const isLite = () => typeof document !== 'undefined' && (document.documentElement.classList.contains('lite') || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 430))
 
 export interface DesignSource {
   id: string
@@ -24,14 +25,56 @@ export interface PageOptions extends Look {
 }
 
 const sheets = new Map<string, CSSStyleSheet>()
+const sheetCap = () => (isLite() ? 8 : 32)
 function sheet(css: string) {
   let made = sheets.get(css)
-  if (!made) {
-    made = new CSSStyleSheet()
-    made.replaceSync(css)
+  if (made) {
+    sheets.delete(css)
     sheets.set(css, made)
+    return made
   }
+  made = new CSSStyleSheet()
+  made.replaceSync(css)
+  sheets.set(css, made)
+  while (sheets.size > sheetCap()) sheets.delete(sheets.keys().next().value!)
   return made
+}
+
+// Dispose registry: designs create their own observers/audio contexts with
+// the global constructors. Track the ones created while a design runs (or in
+// its rAF/timer/event callbacks) so close() can really release them.
+interface Registry { observers: Set<{ disconnect(): void }>; audio: Set<{ close(): Promise<void> }> }
+let activeRegistry: Registry | null = null
+const withRegistry = <T,>(registry: Registry, run: () => T): T => {
+  const before = activeRegistry
+  activeRegistry = registry
+  try { return run() } finally { activeRegistry = before }
+}
+let patched = false
+function patchGlobals() {
+  if (patched) return
+  patched = true
+  for (const name of ['IntersectionObserver', 'ResizeObserver', 'MutationObserver'] as const) {
+    const Orig = globalThis[name] as typeof IntersectionObserver
+    if (!Orig) continue
+    globalThis[name] = class extends Orig {
+      constructor(cb: IntersectionObserverCallback, opts?: IntersectionObserverInit) {
+        const registry = activeRegistry
+        super((entries, observer) => (registry ? withRegistry(registry, () => cb(entries as never, observer as never)) : cb(entries as never, observer as never)), opts)
+        registry?.observers.add(this)
+      }
+      override disconnect() { super.disconnect() }
+    } as never
+  }
+  const OrigAudio = globalThis.AudioContext
+  if (OrigAudio) {
+    globalThis.AudioContext = class extends OrigAudio {
+      constructor(...args: ConstructorParameters<typeof AudioContext>) {
+        super(...args)
+        activeRegistry?.audio.add(this)
+      }
+    }
+  }
 }
 const STILL = '*, ::before, ::after { animation: none !important; transition: none !important; }'
 // iOS Safari zooms the whole page when a focused field's font is under 16px, and in the
@@ -45,7 +88,7 @@ const PRIVATE = ['keydown', 'keyup', 'keypress', 'click', 'dblclick', 'contextme
 const rename = (selector: string) => selector.replace(/(^|[\s,>+~(])(html|body)(?![\w-])/g, (_, before: string, tag: string) => before + (tag === 'html' ? 'kf-page' : 'kf-body'))
 // What the script of a design sees as its window. Coordinates are those of the design, however
 // small the site shows it.
-function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, body: HTMLElement, signal: AbortSignal) {
+function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, body: HTMLElement, signal: AbortSignal, registry: Registry) {
   const box = () => {
     const rect = host.getBoundingClientRect()
     return { left: rect.left, top: rect.top, scale: rect.width / host.offsetWidth || 1 }
@@ -56,14 +99,14 @@ function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, bo
   const held: FrameRequestCallback[] = []
   let resting = false
   let drawing = false
-  const guard = (run: FrameRequestCallback) => (time: number) => signal.aborted || run(time)
+  const guard = (run: FrameRequestCallback) => (time: number) => signal.aborted || withRegistry(registry, () => run(time))
   function requestAnimationFrame(run: FrameRequestCallback) {
     drawing = true
     return resting ? held.push(run) : globalThis.requestAnimationFrame(guard(run))
   }
 
   function listen(type: string, listener: EventListener, options?: AddEventListenerOptions | boolean) {
-    if (type !== 'resize') return root.addEventListener(type, listener, { ...(typeof options === 'object' ? options : { capture: options }), signal })
+    if (type !== 'resize') return root.addEventListener(type, (e) => withRegistry(registry, () => (listener as EventListener).call(root, e)), { ...(typeof options === 'object' ? options : { capture: options }), signal })
     let first = true
     const observer = new ResizeObserver(() => (first ? (first = false) : listener.call(root, new Event('resize'))))
     observer.observe(root)
@@ -113,6 +156,11 @@ function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, bo
     get scrollY() {
       return root.scrollTop
     },
+    get budget() {
+      const fps = Number(host.dataset.budgetFps) || (isLite() ? 30 : 60)
+      const dpr = Number(host.dataset.budgetDpr) || (isLite() ? 1 : Math.min(2, devicePixelRatio || 1))
+      return { fps, dpr, visualWidth: host.getBoundingClientRect().width }
+    },
     document: new Proxy(document, {
       get(target, key) {
         if (key === 'activeElement') return shadow.activeElement === root ? body : (shadow.activeElement ?? body)
@@ -137,9 +185,9 @@ function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, bo
     removeEventListener: (type: string, listener: EventListener) => root.removeEventListener(type, listener),
     requestAnimationFrame,
     setTimeout: (run: (...values: unknown[]) => void, delay?: number, ...values: unknown[]) =>
-      setTimeout(() => signal.aborted || run(...values), delay),
+      setTimeout(() => signal.aborted || withRegistry(registry, () => run(...values)), delay),
     setInterval(run: (...values: unknown[]) => void, delay?: number, ...values: unknown[]) {
-      const id = setInterval(() => resting || run(...values), delay)
+      const id = setInterval(() => resting || withRegistry(registry, () => run(...values)), delay)
       signal.addEventListener('abort', () => clearInterval(id))
       return id
     },
@@ -162,25 +210,29 @@ function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, bo
 }
 
 // Shows a design inside an element and runs its script. Its styles and IDs stay in a shadow root.
-export function openPage(host: HTMLElement, design: DesignSource, { card, still, ...look }: PageOptions) {
+export function openPage(host: HTMLElement, design: DesignSource, { card, still, ...initialLook }: PageOptions) {
+  let look: Look = initialLook
   const controller = new AbortController()
   const { signal } = controller
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' })
-  const palette = new CSSStyleSheet()
+  patchGlobals()
+  const registry: Registry = { observers: new Set(), audio: new Set() }
   // In a gallery tile or the full reel the design floats on the slide glow, as on Lucian:
   // the base canvas colour must not paint an opaque white/black box over it. This sheet sits
   // before the design's own CSS, so a background the design itself sets still wins.
   const clear = host.classList.contains('mini') ? [sheet('kf-page,kf-body{background:transparent}')] : []
-  shadow.adoptedStyleSheets = [sheet(BASE), palette, ...clear, sheet(design.css), ...(still ? [sheet(STILL)] : [])]
+  const paletteCss = () => `[data-page][data-theme] { ${look.colors && !design.own ? Object.entries(look.colors).map(([name, value]) => `--${name}: ${value};`).join(' ') : ''} }`
+  shadow.adoptedStyleSheets = [sheet(BASE), sheet(paletteCss()), ...clear, sheet(design.css), ...(still ? [sheet(STILL)] : [])]
   const root = document.createElement('kf-page')
   const body = document.createElement('kf-body')
   root.dataset.page = ''
   // The reset of the styles takes the language of the site with it, which hyphenation needs.
   root.lang = document.documentElement.lang
-  function paint({ mode, colors }: Look) {
-    root.dataset.theme = colors && design.own ? 'dark' : mode
-    const rules = colors && !design.own ? Object.entries(colors).map(([name, value]) => `--${name}: ${value};`) : []
-    palette.replaceSync(`[data-page][data-theme] { ${rules.join(' ')} }`)
+  function paint(next: Look) {
+    look = next
+    root.dataset.theme = next.colors && design.own ? 'dark' : next.mode
+    const clearSheet = host.classList.contains('mini') ? [sheet('kf-page,kf-body{background:transparent}')] : []
+    shadow.adoptedStyleSheets = [sheet(BASE), sheet(paletteCss()), ...clearSheet, sheet(design.css), ...(still ? [sheet(STILL)] : [])]
   }
   paint(look)
   // A click gives the design the keyboard, as it would in a window of its own.
@@ -223,7 +275,7 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
   )
   root.addEventListener('keydown', (e) => e.key === 'Escape' && shadow.querySelector<HTMLDialogElement>('dialog[data-modal]')?.close(), { signal })
 
-  const { page, draws, rest: hold } = createPage(host, shadow, root, body, signal)
+  const { page, draws, rest: hold } = createPage(host, shadow, root, body, signal, registry)
   let timer: ReturnType<typeof setTimeout> | undefined
   function pause() {
     root.dataset.rest = ''
@@ -237,7 +289,7 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
     if (duration) timer = setTimeout(pause, duration)
   }
   try {
-    design.run?.(page)
+    withRegistry(registry, () => design.run?.(page))
   } catch (error) {
     console.error(design.name, error)
   }
@@ -272,6 +324,14 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
     close() {
       controller.abort()
       clearTimeout(timer)
+      for (const observer of registry.observers) { try { observer.disconnect() } catch {} }
+      registry.observers.clear()
+      for (const ctx of registry.audio) { void ctx.close().catch(() => {}) }
+      registry.audio.clear()
+      try { for (const animation of root.getAnimations({ subtree: true })) animation.cancel() } catch {}
+      shadow.querySelectorAll('canvas').forEach((canvas) => { canvas.width = 0; canvas.height = 0 })
+      shadow.querySelectorAll('video, audio').forEach((media) => { const el = media as HTMLMediaElement; el.pause(); el.removeAttribute('src'); el.load() })
+      shadow.adoptedStyleSheets = []
       shadow.replaceChildren()
     },
   }

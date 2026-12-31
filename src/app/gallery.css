@@ -311,9 +311,14 @@ body[data-view="reel"] main,body[data-view="reel"] footer{visibility:hidden}
 /* Baked preview pictures carry their own opaque page colour; in the gallery the live
    design floats on the glow instead, as on Lucian, so the picture never shows as a box. */
 .g-stage .picture{display:none}
+.g-stage .stage.is-poster .picture{display:block;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:cover;border-radius:14px;box-shadow:0 18px 44px #0003}
+.g-stage .stage.is-poster .picture.is-loaded{display:block;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:cover;border-radius:14px;box-shadow:0 18px 44px #0003}
 .stage .stage-placeholder{display:none}
 .g-slide-stage{background:transparent}
 body[data-view="reel"]{overscroll-behavior:none}
 .g-reel{overscroll-behavior:contain;touch-action:pan-y}
 .g-slide-stage .mini{position:absolute;inset:0}
 .g-slide-stage .g-ghost{z-index:6}
+[data-theme='light'] .g-stage .stage.is-poster .picture-dark{display:none}
+:root:not([data-theme='light']) .g-stage .stage.is-poster .picture-light{display:none}
+.stage[data-mode='dark'] .g-stage .picture-light{display:none}

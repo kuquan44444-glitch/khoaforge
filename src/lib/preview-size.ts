@@ -1,3 +1,4 @@
+const isLite = () => typeof document !== 'undefined' && (document.documentElement.classList.contains('lite') || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 430))
 import type { LibraryRecord } from './types.ts'
 
 const TALL = new Set(['Pricing', 'Sign Up', 'CTA', 'Textarea', 'Tables', 'Dashboards', 'Sign In', 'Checkbox', 'Radio', 'Sidebar', 'Hero'])
@@ -14,4 +15,8 @@ export function fitPage(page: HTMLElement) {
   if (!width) return
   const factor = Math.min(width / Number(page.dataset.width), height / Number(page.dataset.height))
   Object.assign(page.style, { width: width / factor + 'px', height: height / factor + 'px', transform: `scale(${factor})` })
+  const lite = isLite() || width < 640
+  page.dataset.budgetFps = lite ? '30' : '60'
+  page.dataset.budgetDpr = lite ? '1' : String(Math.min(2, devicePixelRatio || 1))
+  page.dataset.visualWidth = String(Math.round(width))
 }

@@ -49,7 +49,7 @@ ${designCss(PREVIEW_BASE).replaceAll('#120d21;', 'var(--on-accent, #120d21);')}`
 
 // ----- Scripts -----
 // The parts of a browser window that a script can use. The page of the component provides them.
-const PROVIDED = ['document', 'addEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'matchMedia', 'scrollTo', 'getSelection', 'removeEventListener']
+const PROVIDED = ['document', 'addEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'matchMedia', 'scrollTo', 'getSelection', 'removeEventListener', 'budget']
 export function designCode(js: string) {
   const code = js
     .trim()
@@ -103,5 +103,9 @@ ${DESIGNS.map(({ id }) => `  '${id}': () => import('./${id}').then((m) => m.${pa
     writeFileSync(path, text)
     written++
   }
+  const card = (v: LibraryRecord, template = false) => ({ id: v.id, name: v.name, category: v.category, description: v.description, tags: v.tags, featured: v.featured, likes: v.likes, createdAt: v.createdAt, nameEn: v.nameEn, descriptionEn: v.descriptionEn, hot: v.hot, ...(template && { template }) })
+  const index = JSON.stringify([...(components as LibraryRecord[]).map((v) => card(v)), ...(templates as LibraryRecord[]).map((v) => card(v, true))])
+  const indexPath = fileURLToPath(new URL('../src/data/card-index.json', import.meta.url))
+  if (!existsSync(indexPath) || readFileSync(indexPath, 'utf8') !== index) writeFileSync(indexPath, index)
   console.log(`${DESIGNS.length} designs as components, ${written} files written`)
 }

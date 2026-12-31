@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useAccounts, useGuest } from '../lib/account/account'
 import { rememberPage } from '../lib/account/return'
-import { whenIdle } from '../lib/device'
+import { isLite, whenIdle } from '../lib/device'
 import { positionMark } from '../lib/motion/entry'
 import { withoutSlash } from '../lib/routes'
 import { initials, useUserData } from '../lib/user-data'
@@ -51,7 +51,7 @@ export function Header() {
   const menu = useRef<HTMLElement>(null)
 
   // The main pages load ahead, but only once this one has had the connection for itself.
-  useEffect(() => whenIdle(() => MAIN.forEach(([href]) => router.prefetch(href))), [router])
+  useEffect(() => { if (isLite() || matchMedia('(pointer: coarse)').matches) return; return whenIdle(() => MAIN.forEach(([href]) => router.prefetch(href))) }, [router])
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8)
     const onKey = (e: KeyboardEvent) => {

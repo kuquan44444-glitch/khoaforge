@@ -14,7 +14,7 @@ import { copy } from '../lib/feedback'
 import { findItem, loadLibrary } from '../lib/library'
 import { itemPath } from '../lib/routes'
 import { setTheme, useMode } from '../lib/themes'
-import type { Card, Item } from '../lib/types'
+import type { Card } from '../lib/types'
 import { Preview } from './preview'
 import { hueVars, playDemo } from '../lib/demo-player'
 import { holdOverlay } from '../lib/overlay'
@@ -73,7 +73,6 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
   const [items] = useState(given)
   const total = items.length
   const [cur, setCur] = useState(() => Math.max(0, Math.min(given.length - 1, start)))
-  const [live, setLive] = useState<Item | null>(null)
   const [loadedDesign, setLoadedDesign] = useState<{ id: string; comp: DesignComponent } | null>(null)
   const LiveDesign = loadedDesign?.id === items[cur]?.id ? loadedDesign.comp : null
   const stageRef = useRef<HTMLDivElement>(null)
@@ -146,7 +145,6 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
   useEffect(() => {
     let on = true
     DESIGNS[items[cur].id]?.().then((d) => on && setLoadedDesign({ id: items[cur].id, comp: d })).catch(() => {})
-    loadLibrary().then(() => on && setLive(findItem(items[cur].id) ?? null))
     return () => {
       on = false
     }
@@ -170,6 +168,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     if (!LiveDesign || !stageRef.current) return
     return playDemo(stageRef.current, items[cur].id)
   }, [LiveDesign, cur, items])
+  const live = findItem(items[cur]?.id ?? '') ?? null
   const item = items[cur]
   if (!item) return null
   // Only this window is in the DOM; the spacers stand in for the rest, so

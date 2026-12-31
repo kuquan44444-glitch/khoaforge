@@ -1,5 +1,5 @@
 'use client'
-import { Suspense, useDeferredValue, useMemo } from 'react'
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { loadLibrary, matches, useLibrary } from '../lib/library'
 import { slug } from '../lib/text'
 import { byName, newest, popular } from '../lib/sort'
@@ -18,11 +18,15 @@ import { categoryLabel, useLang, useText } from '../lib/lang'
 
 interface ExplorerProps {
   cards: Card[]
+  total?: number
+  tags?: string[]
   // The category of the page, or nothing for all of them.
   category?: string
   categories?: string[]
   bookmarks?: boolean
 }
+let cardIndex: Promise<Card[]> | null = null
+const loadCardIndex = () => (cardIndex ??= import('../data/card-index.json').then((m) => m.default as Card[]))
 interface Filters {
   q: string
   category: string
@@ -77,11 +81,15 @@ interface ListProps extends ExplorerProps {
   page: number
   onPage: (page: number) => void
 }
-function List({ cards, categories, bookmarks, filters, change, page: wanted, onPage }: ListProps) {
+function List({ cards: initial, total, tags, categories, bookmarks, filters, change, page: wanted, onPage }: ListProps) {
   const { lang } = useLang()
   const tx = useText()
   // Only a search reads the descriptions. The cards have everything else.
-  const library = useLibrary(bookmarks || !!filters.q)
+  const library = useLibrary(!!filters.q)
+  const [full, setFull] = useState<Card[] | null>(null)
+  const needFull = bookmarks || wanted > 1 || !!filters.q || !!filters.tag || !!filters.featured || filters.sort !== 'popular' || (!!filters.category && filters.category !== (categories && initial[0]?.category))
+  useEffect(() => { if (needFull && !full) loadCardIndex().then(setFull).catch(console.error) }, [needFull, full])
+  const cards = full ? (bookmarks ? full : full.filter((v) => !v.template && (!filters.category || v.category === filters.category))) : initial
   const { items, saves } = useUserData()
   const ready = useHydrated()
   const q = useDeferredValue(filters.q)
@@ -97,8 +105,9 @@ function List({ cards, categories, bookmarks, filters, change, page: wanted, onP
         .sort(SORTS[sort as keyof typeof SORTS]),
     [all, category, tag, sort, featured, q, library],
   )
-  const known = ready || !bookmarks
-  const { page, pages, items: visible } = pageOf(shown, wanted)
+  const known = (ready || !bookmarks) && (!bookmarks || !!full)
+  const { page, pages: shownPages, items: visible } = pageOf(shown, wanted)
+  const pages = full || !total ? shownPages : Math.ceil(total / PAGE_SIZE)
   return (
     <>
       <form className="filters" id="filters" onSubmit={(e) => e.preventDefault()}>
@@ -114,7 +123,7 @@ function List({ cards, categories, bookmarks, filters, change, page: wanted, onP
           name="tag"
           label="Tag"
           value={tag}
-          options={[['', 'Tất cả tags'], ...distinct(all.flatMap((v) => v.tags))]}
+          options={[['', 'Tất cả tags'], ...distinct(tags ?? all.flatMap((v) => v.tags))]}
           onChange={(value) => change({ tag: value })}
         />
         <Select name="sort" label="Sắp xếp" value={sort} options={SORT_NAMES.map(([v]) => [v, tx(v === 'popular' ? 'sortPopular' : v === 'newest' ? 'sortNewest' : 'sortName')] as [string, string])} onChange={(value) => change({ sort: value })} />
@@ -130,12 +139,19 @@ function List({ cards, categories, bookmarks, filters, change, page: wanted, onP
         onPage={onPage}
         status={
           <p id="total" role="status" className="text-sm text-ink2">
-            {known ? `${shown.length} / ${all.length} ${tx('results')}` : ' '}
+            {known ? `${full || !total ? shown.length : total} / ${full || !total ? all.length : total} ${tx('results')}` : ' '}
           </p>
         }
       >
         <div id="results">
-          {known ? <Cards items={visible} reelItems={shown} reelOffset={(page - 1) * PAGE_SIZE} /> : <CardsSkeleton count={4} />}
+          {known ? <Cards items={visible} reelItems={shown} reelOffset={(page - 1) * PAGE_SIZE} ensureReel={async () => {
+              if (full) return shown
+              const index = await loadCardIndex().catch(() => null)
+              if (!index) return null
+              setFull(index)
+              const scoped = bookmarks ? index.filter((v) => saves.includes(v.id)) : index.filter((v) => !v.template && (!category || v.category === category))
+              return scoped.filter((v) => (!tag || v.tags.includes(tag)) && (!featured || v.featured) && matches(v, q, library)).sort(SORTS[sort as keyof typeof SORTS])
+            }} /> : <CardsSkeleton count={4} />}
           {ready && !shown.length && (
             <Link className="pill pill-main mt-4" href="/components/">
               Khám phá tất cả

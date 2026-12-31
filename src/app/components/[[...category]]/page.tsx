@@ -20,11 +20,13 @@ export async function generateMetadata(props: Props) {
 }
 export default async function ComponentsPage(props: Props) {
   const category = await categoryOf(props)
-  const cards = (category ? COMPONENTS.filter((v) => v.category === category) : COMPONENTS).map(toCard)
+  const scoped = category ? COMPONENTS.filter((v) => v.category === category) : COMPONENTS
+  const cards = [...scoped].sort((a, b) => b.likes - a.likes).slice(0, 12).map(toCard)
+  const tags = [...new Set(scoped.flatMap((v) => v.tags))]
   return (
     <>
       <Intro title="Components">Tìm mẫu phù hợp, thử trực tiếp và sao chép mã.</Intro>
-      <Explorer cards={cards} category={category} categories={CATEGORIES} />
+      <Explorer cards={cards} total={scoped.length} tags={tags} category={category} categories={CATEGORIES} />
     </>
   )
 }

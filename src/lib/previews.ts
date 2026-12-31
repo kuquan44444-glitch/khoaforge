@@ -26,9 +26,9 @@ interface Entry {
   live: boolean
   warmed: boolean
 }
-// Phones get two live cards at a time; every other card stays on its light
-// placeholder/poster. Desktop keeps a modest cap too.
-const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 2 : 8)
+// Lite/iPhone gets one live card at a time (the most visible); every other
+// card stays on its poster. Desktop keeps a modest cap too.
+const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 1 : 8)
 let overlayPaused = overlayHeld()
 const stages = new Map<HTMLElement, Entry>()
 const visible = new Map<HTMLElement, number>()
@@ -56,7 +56,7 @@ function schedule() {
     // A slot nobody on the screen needs goes to the nearest card the scroll is heading for, so it
     // is already mounted when it arrives instead of flashing its placeholder. It never takes a
     // slot from a card that is visible enough to run.
-    if (keep.size < maxLive()) {
+    if (!lite && keep.size < maxLive()) {
       const ahead = [...nearby]
         .filter((stage) => !keep.has(stage) && stages.has(stage) && aheadDistance(stage) <= innerHeight * 0.75)
         .sort((a, b) => aheadDistance(a) - aheadDistance(b))
@@ -82,7 +82,7 @@ function warm(stage: HTMLElement, force = false) {
     // The other theme's picture is display:none and stays unloaded until the theme flips.
     if (picture.clientWidth && !picture.complete) picture.loading = 'eager'
   }
-  void DESIGNS[entry.id]?.().catch(() => null)
+  if (!lite) void DESIGNS[entry.id]?.().catch(() => null)
 }
 const pending = new Map<HTMLElement, () => void>()
 let pumping = false
@@ -139,7 +139,7 @@ function pump() {
   const live = [...stages.values()].filter((entry) => entry.live).length
   const queue = [...pending.keys()]
     .map((stage) => ({ stage, gap: distance(stage) }))
-    .filter(({ gap }) => gap === 0 || (gap <= innerHeight * 0.75 && live < maxLive()))
+    .filter(({ gap }) => gap === 0 || (!lite && gap <= innerHeight * 0.75 && live < maxLive()))
     .sort((a, b) => a.gap - b.gap || (visible.get(b.stage) ?? 0) - (visible.get(a.stage) ?? 0))
   if (!queue.length) return void (pumping = false)
   for (const { stage, gap } of queue) {
@@ -258,8 +258,8 @@ function watchNearby() {
   nearbyObserver?.disconnect()
   nearbyDirection = direction
   nearbyBuilt = performance.now()
-  const ahead = Math.round(innerHeight * (lite ? 1 : 1.5))
-  const behind = Math.round(innerHeight * 0.5)
+  const ahead = Math.round(innerHeight * (lite ? 0.35 : 1.5))
+  const behind = Math.round(innerHeight * (lite ? 0.25 : 0.5))
   const rootMargin = direction > 0 ? `${behind}px 50% ${ahead}px 50%` : `${ahead}px 50% ${behind}px 50%`
   nearbyObserver = new IntersectionObserver(
     (entries) => {

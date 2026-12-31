@@ -20,6 +20,7 @@ export function Search({ onClose }: { onClose: () => void }) {
   const user = useUserData()
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
+  const [limit, setLimit] = useState(40)
   const field = useRef<HTMLInputElement>(null)
   const results = useRef<HTMLDivElement>(null)
   const shown = useDeferredValue(query)
@@ -34,6 +35,7 @@ export function Search({ onClose }: { onClose: () => void }) {
   function type(text: string) {
     setQuery(text)
     setIndex(0)
+    setLimit(40)
     field.current?.focus()
   }
   function remember(item: Item) {
@@ -49,7 +51,11 @@ export function Search({ onClose }: { onClose: () => void }) {
       remember(chosen)
       startPageLoad(itemPath(chosen), chosen.name)
       router.push(itemPath(chosen))
-    } else setIndex((index + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length)
+    } else {
+      const next = (index + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length
+      setIndex(next)
+      if (next >= limit) setLimit(next + 40)
+    }
   }
   return (
     <Modal label="Tìm kiếm" onClose={onClose}>
@@ -87,7 +93,7 @@ export function Search({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div id="matches" ref={results}>
-        {list.map((v, i) => (
+        {list.slice(0, limit).map((v, i) => (
           <Link className={'result' + (i === index ? ' chosen' : '')} href={itemPath(v)} key={v.id} onClick={() => remember(v)}>
             <Icon name={v.template ? 'layers' : 'grid'} />
             <span>
@@ -98,6 +104,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             </span>
           </Link>
         ))}
+        {list.length > limit && <button type="button" className="pill pill-main mt-4" onClick={() => setLimit(limit + 40)}>Xem thêm ({list.length - limit})</button>}
         {!list.length && (library ? <p className="p-5">Không tìm thấy kết quả.</p> : <RowsSkeleton />)}
       </div>
       <div className="sr-only" role="status">

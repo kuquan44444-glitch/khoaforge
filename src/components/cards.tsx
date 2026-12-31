@@ -133,18 +133,19 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
 // whole category/filter list the page was cut from — starting at the tapped
 // tile's place in that list (`reelOffset` + its index on the page). Without
 // them the reel simply browses the grid list itself (home sections, related).
-export function Cards({ items, reelItems, reelOffset = 0 }: { items: Card[]; reelItems?: Card[]; reelOffset?: number }) {
+export function Cards({ items, reelItems, reelOffset = 0, ensureReel }: { items: Card[]; reelItems?: Card[]; reelOffset?: number; ensureReel?: () => Promise<Card[] | null> }) {
   const [reelAt, setReelAt] = useState<number | null>(null)
+  const [reelList, setReelList] = useState<Card[] | null>(null)
   const tx = useText()
   if (!items.length) return <p className="box text-center text-ink2">{tx('noMatch')}</p>
   return (
     <>
       <div className="g-grid">
         {items.map((item, i) => (
-          <Tile key={item.id} item={item} onOpen={() => setReelAt(reelOffset + i)} />
+          <Tile key={item.id} item={item} onOpen={async () => { const full = ensureReel ? await ensureReel() : null; setReelList(full); setReelAt(full ? Math.max(0, full.findIndex((v) => v.id === item.id)) : reelOffset + i) }} />
         ))}
       </div>
-      {reelAt !== null && <Reel items={reelItems ?? items} start={reelAt} onClose={() => setReelAt(null)} />}
+      {reelAt !== null && <Reel items={reelList ?? reelItems ?? items} start={reelAt} onClose={() => setReelAt(null)} />}
     </>
   )
 }

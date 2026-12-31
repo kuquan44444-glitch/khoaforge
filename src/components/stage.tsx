@@ -94,7 +94,7 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
     },
   }
   return (
-    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} style={{ ...placeholder(id), ...hueVars(id) }} {...(pictured && !Design && events)}>
+    <div className={'stage' + (pictured && !Design ? ' is-poster' : '')} ref={stage} data-preview={id} data-mode={ownMode} style={{ ...placeholder(id), ...hueVars(id) }} {...(pictured && !Design && events)}>
       <span className="stage-placeholder" aria-hidden="true" />
       {/* The style sheet shows the one for the theme, and the browser does not load the other. */}
       {pictured &&
