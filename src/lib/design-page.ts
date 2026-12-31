@@ -129,6 +129,7 @@ function createPage(host: HTMLElement, shadow: ShadowRoot, root: HTMLElement, bo
       },
     }),
     addEventListener: listen,
+    removeEventListener: (type: string, listener: EventListener) => root.removeEventListener(type, listener),
     requestAnimationFrame,
     setTimeout: (run: (...values: unknown[]) => void, delay?: number, ...values: unknown[]) =>
       setTimeout(() => signal.aborted || run(...values), delay),

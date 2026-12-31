@@ -13,6 +13,7 @@ import { SiteEffects } from '../components/site-effects'
 import { SkipLink } from '../components/skip-link'
 import { Toast } from '../components/toast'
 import { headScript } from '../lib/head-script'
+import { LangProvider } from '../lib/lang'
 import { MOTION_CSS } from '../lib/motion/icons'
 import { BASE } from '../lib/routes'
 import { DESCRIPTION, SITE } from '../lib/site'
@@ -39,6 +40,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: MOTION_CSS }} />
       </head>
       <body className="text-ink antialiased">
+        <LangProvider>
         <SkipLink />
         <Header />
         <PageLoading />
@@ -54,6 +56,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Toast />
         <Analytics />
         <SiteEffects />
+        </LangProvider>
       </body>
     </html>
   )

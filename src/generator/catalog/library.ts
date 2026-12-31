@@ -1,4 +1,5 @@
-// The KhoaForge library as the Generator uses it: the same 82 templates, 150 components, 30 themes
+// The KhoaForge library as the Generator uses it: 82 templates and the 150 original components
+// (the 480 migrated Lucian designs stay in the gallery; they would bloat this bundle), 30 themes
 // and 500 icons that the site shows.
 import components from '../../data/components.json' with { type: 'json' }
 import icons from '../../data/icons.json' with { type: 'json' }
@@ -17,7 +18,7 @@ const entry = (kind: Kind) => (v: LibraryRecord): [string, LibraryItem] => [v.id
   themed: TOKEN.test(v.css),
 }]
 export const TEMPLATES: Record<string, LibraryItem> = Object.fromEntries((templates as LibraryRecord[]).map(entry('template')))
-export const COMPONENTS: Record<string, LibraryItem> = Object.fromEntries((components as LibraryRecord[]).map(entry('component')))
+export const COMPONENTS: Record<string, LibraryItem> = Object.fromEntries((components as LibraryRecord[]).filter((v) => !v.id.startsWith('lucian-')).map(entry('component')))
 export const TEMPLATE_IDS = Object.keys(TEMPLATES)
 export const COMPONENT_IDS = Object.keys(COMPONENTS)
 export const ICONS: IconRecord[] = icons

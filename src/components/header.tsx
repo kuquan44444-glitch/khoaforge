@@ -13,9 +13,10 @@ import { Logo } from './logo'
 import { Notifications } from './notifications'
 import { Search } from './search'
 import { ThemeToggle } from './theme-toggle'
+import { useLang, useText } from '../lib/lang'
 
 const MAIN = [['/templates/', 'Templates'], ['/components/', 'Components'], ['/themes/', 'Themes'], ['/icons/', 'Icons'], ['/badges/', 'Badges'], ['/generator/', 'Generator'], ['/docs/', 'Docs']] as const
-const OWN = [['/profile/', 'Hồ sơ & cài đặt'], ['/bookmarks/', 'Đã lưu']] as const
+
 
 // The page a visitor is on, as the header names it: a single design belongs to its list.
 function section(pathname: string) {
@@ -26,6 +27,8 @@ type Popup = 'menu' | 'user' | null
 type Panel = 'search' | 'bell' | null
 
 export function Header() {
+  const { lang, setLang } = useLang()
+  const tx = useText()
   const pathname = usePathname()
   const router = useRouter()
   const page = section(pathname)
@@ -110,17 +113,20 @@ export function Header() {
   const unread = user.notes.filter((n) => !n.read).length
   const badge = initials(user.prefs.name)
   // Registering starts on the sign-in page.
-  const own: (readonly [string, string])[] = guest ? [['/login/', 'Đăng nhập']] : [...OWN]
+  const own: (readonly [string, string])[] = guest ? [['/login/', tx('signIn')]] : [['/profile/', tx('profile')], ['/bookmarks/', tx('saved')]]
   return (
     <header className={'sticky top-0 z-40 border-b border-line' + (scrolled ? ' scrolled' : '')}>
       <div className="bar flex items-center">
         <Logo current={page === ''} />
         <WideNav page={page}>{links(MAIN)}</WideNav>
         <div className="actions flex items-center">
-          <button type="button" className="find" data-do="search" aria-label="Tìm kiếm… Ctrl K" aria-keyshortcuts="Control+k Meta+k" onClick={() => setPanel('search')}>
+          <button type="button" className="find" data-do="search" aria-label={tx('search') + ' Ctrl K'} aria-keyshortcuts="Control+k Meta+k" onClick={() => setPanel('search')}>
             <Icon name="search" lively />
-            <span>Tìm kiếm…</span>
+            <span>{tx('search')}</span>
             <kbd>Ctrl K</kbd>
+          </button>
+          <button type="button" className="ib" data-do="lang" aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt'} title={lang === 'vi' ? 'English' : 'Tiếng Việt'} onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')} style={{ fontSize: 12, fontWeight: 700 }}>
+            {lang === 'vi' ? 'EN' : 'VI'}
           </button>
           <ThemeToggle />
           {!guest && (
@@ -135,7 +141,7 @@ export function Header() {
           </button>
           {guest ? (
             <Link href="/login/" className="sign-in" onClick={rememberPage} aria-current={current('/login')}>
-              Đăng nhập
+              {tx('signIn')}
             </Link>
           ) : accounts ? (
             <button type="button" className="avatar" ref={userButton} data-do="user" aria-expanded={popup === 'user'} aria-label={badge + ' · Tài khoản và cài đặt'} title="Tài khoản và cài đặt" onClick={(e) => toggle('user', e.detail)}>
@@ -152,7 +158,7 @@ export function Header() {
         </div>
         <nav className="pop step" id="menu" aria-label="Menu di động" ref={menu} hidden={popup !== 'menu'} onPointerOver={mark} onFocus={mark}>
           <i className="thumb" />
-          {links([...MAIN, ['/', 'Trang chủ'], ...own])}
+          {links([...MAIN, ['/', tx('home')], ...own])}
         </nav>
         {accounts && !guest && (
           <nav className="pop step" id="user" aria-label="Tài khoản" ref={userMenu} hidden={popup !== 'user'} onPointerOver={mark} onFocus={mark}>

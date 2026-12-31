@@ -8,7 +8,14 @@
     "Footer",
     "Navbar",
     "Background",
-    "Typography"
+    "Typography",
+    "Hero & Backgrounds",
+    "Sections & Content",
+    "Social Proof",
+    "Promos & Rewards",
+    "Text Motion",
+    "Scroll Motion",
+    "Commerce & Pricing"
   ],
   "UI": [
     "Buttons",
@@ -20,7 +27,13 @@
     "Badges",
     "Tooltips",
     "Dropdowns",
-    "Accordions"
+    "Accordions",
+    "Cards & Content",
+    "Menus & Tabs",
+    "Toggles & Pickers",
+    "Cursor & Hover",
+    "Widgets & Charts",
+    "Empty & Error States"
   ],
   "Forms": [
     "Sign In",
@@ -31,7 +44,10 @@
     "Toggle",
     "Slider",
     "Date Picker",
-    "Textarea"
+    "Textarea",
+    "Forms & Input",
+    "Inputs & Search",
+    "Sign-in & Sign-up"
   ],
   "Data": [
     "Charts",
@@ -43,13 +59,23 @@
     "Alerts",
     "Notifications",
     "Loaders",
-    "Empty States"
+    "Empty States",
+    "Analytics & Data",
+    "Data Motion",
+    "Alerts & Feedback",
+    "Loading & Progress",
+    "Document & Data Editing",
+    "Workflow & Systems"
   ],
   "Navigation": [
     "Sidebar",
     "Menu",
     "Breadcrumb",
     "Pagination",
-    "Dock"
+    "Dock",
+    "Navigation",
+    "App Screens",
+    "Site Builder Tools",
+    "Layout, Schedule & Design"
   ]
 }

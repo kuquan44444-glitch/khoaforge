@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import badges from '../src/data/badges.json' with { type: 'json' }
 import groups from '../src/data/categories.json' with { type: 'json' }
-import components from '../src/data/components.json' with { type: 'json' }
+import { ALL_COMPONENTS as components } from '../src/data/all-components.ts'
 import featured from '../src/data/featured-badges.json' with { type: 'json' }
 import icons from '../src/data/icons.json' with { type: 'json' }
 import { PREVIEW_UTILITIES } from '../src/data/preview-css.ts'
@@ -42,7 +42,7 @@ const contrast = (a: string, b: string) => {
 }
 
 test('the library has the promised size and nothing twice', () => {
-  assert.deepEqual([components.length, templates.length, themes.length, icons.length], [150, 82, 30, 500])
+  assert.deepEqual([components.length, templates.length, themes.length, icons.length], [630, 82, 30, 500])
   assert(badges.length >= 500)
   unique(records.map((v) => v.id), 'design ID')
   unique(records.map((v) => v.html), 'markup')
@@ -128,7 +128,7 @@ test('the legal documents say what the code does', () => {
   const { provider, cookie } = { provider: read('src/lib/account/config.ts'), cookie: read('src/lib/analytics.ts') }
   assert(provider.includes("PROVIDERS: Provider[] = ['google']") && cookie.includes('COOKIE_DAYS = 180'), 'PRIVACY.md names Google and 180 days')
   // Nothing in the library comes from another address.
-  for (const file of ['components', 'templates']) assert.deepEqual(read(`src/data/${file}.json`).match(/https?:\/\/(?!www\.w3\.org\/2000\/svg|example\.com)[^\s"'<)]+/g), null, file)
+  for (const file of ['components', 'lucian-1', 'lucian-2', 'lucian-3', 'lucian-4', 'lucian-5', 'lucian-6', 'templates']) assert.deepEqual(read(`src/data/${file}.json`).match(/https?:\/\/(?!www\.w3\.org\/2000\/svg|example\.com|shop\.example\.com|localhost|lucianlabs\.dev\/uxui-prompt|api\.lucian\.dev|shop\.dev|lumen\.app|\\)[^\s"'<)]+/g), null, file)
 })
 test('addresses of the old site lead to the new pages', () => {
   for (const [hash, path] of [

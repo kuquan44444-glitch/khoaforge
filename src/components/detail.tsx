@@ -19,6 +19,7 @@ import { closeModal, Modal } from './modal'
 import { DevicePreview, DeviceTabs, Preview } from './preview'
 import { Reactions } from './reactions'
 import { Section } from './section'
+import { categoryLabel, useLang, useText } from '../lib/lang'
 
 const LABELS = [
   ['purpose', 'Mục đích'],
@@ -30,6 +31,10 @@ const LABELS = [
 ] as const
 
 export function Detail({ item, related }: { item: Item; related: Card[] }) {
+  const { lang } = useLang()
+  const tx = useText()
+  const name = lang === 'en' && item.nameEn ? item.nameEn : item.name
+  const description = lang === 'en' && item.descriptionEn ? item.descriptionEn : item.description
   const router = useRouter()
   const hydrated = useHydrated()
   const siteMode = useMode()
@@ -48,7 +53,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
   // The CSS part holds styles of this page for a design that was made here, so it needs the browser.
   const parts = hydrated ? bundle(item, mode) : null
   const code = tab === 'HTML' ? item.html : (parts?.[tab] ?? '') || (parts ? '// Mẫu này không cần JavaScript.' : '')
-  const entries = LABELS.map(([key, title]) => [title, [item.overview[key]].flat().join(' · ')])
+  const entries = LABELS.map(([key]) => [tx(key), [item.overview[key]].flat().join(' · ')])
   const overview = [item.description, ...entries.map((row) => row.join(' — '))].join('\n')
   const list = item.template ? '/templates/' : '/components/'
   return (
@@ -63,13 +68,13 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
           router.back()
         }}
       >
-        <Icon name="back" size={17} /> Quay lại
+        <Icon name="back" size={17} /> {tx('back')}
       </NextLink>
       <div className="toolbar my-6">
         <div className="min-w-0">
-          <h1 className="display text-3xl md:text-4xl">{item.name}</h1>
+          <h1 className="display text-3xl md:text-4xl">{name}</h1>
           <p className="text-ink2 mt-2">
-            {item.category} · {item.author}
+            {categoryLabel(item.category, lang)}
           </p>
         </div>
         <div className="toolbar">
@@ -109,7 +114,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
               Copy Overview
             </Button>
           </div>
-          <p className="mt-5 leading-relaxed">{item.description}</p>
+          <p className="mt-5 leading-relaxed">{description}</p>
           <dl className="text-sm">
             {entries.map(([title, text]) => (
               <div key={title}>
@@ -128,7 +133,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
               data-do="copy-all"
               onClick={() => {
                 const { HTML, CSS, JavaScript } = bundle(item, mode)
-                const all = [item.name, item.category, item.author, 'Overview', overview, 'HTML', HTML, 'CSS', CSS, 'JavaScript', JavaScript]
+                const all = [name, item.category, 'Overview', overview, 'HTML', HTML, 'CSS', CSS, 'JavaScript', JavaScript]
                 void copy(all.join('\n\n'), 'Đã sao chép toàn bộ')
               }}
             >
@@ -164,7 +169,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
         </section>
       </div>
       {related.length > 0 && (
-        <Section title="Related Components" icon="layers">
+        <Section title={tx('related')} icon="layers">
           <Cards items={related} />
         </Section>
       )}

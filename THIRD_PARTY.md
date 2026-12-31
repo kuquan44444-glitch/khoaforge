@@ -9,7 +9,13 @@ KhoSkill tại [khoskill.pages.dev](https://khoskill.pages.dev) là bản phát 
 - Bạn tự chịu trách nhiệm tuân thủ giấy phép của từng component, skill và thư viện bên thứ ba mà bạn sử dụng.
 - Nội dung được cung cấp theo hiện trạng, không kèm bảo đảm nào. Liên hệ qua [khoskill.pages.dev](https://khoskill.pages.dev).
 
-Ô hiển thị mẫu và chế độ xem mẫu toàn màn hình của KhoSkill di trú từ [Lucian UX/UI Prompt](https://github.com/Seokwoooo/lucian-uxui-prompt) của Seokwoooo, giấy phép MIT © 2026 Seokwoooo; KhoSkill chỉ đổi nhãn tiếng Việt và nối dữ liệu của mình.
+## Nguồn Lucian UX/UI Prompt
+
+Ô hiển thị mẫu, chế độ xem mẫu toàn màn hình và 480 mẫu giao diện (mã `lucian-*`) của KhoSkill di trú nguyên mã từ [Lucian UX/UI Prompt](https://lucianlabs.dev/en/uxui-prompt/) — repo [Seokwoooo/lucian-uxui-prompt](https://github.com/Seokwoooo/lucian-uxui-prompt), giấy phép MIT, Copyright (c) 2026 Seokwoooo. KhoSkill giữ nguyên mã HTML/CSS/JavaScript và bản mô tả tiếng Anh gốc, bổ sung bản mô tả tiếng Việt, đổi nhãn giao diện và nối dữ liệu của mình. Khi phân phối lại các mẫu này, hãy giữ thông báo bản quyền và giấy phép MIT của Seokwoooo.
+
+## Nguồn KhoaForge
+
+Thư viện gốc (component, template, theme, icon còn lại) từ **KhoaForge** của Đăng Khoa, giấy phép MIT; xem phần ghi công gốc bên dưới.
 
 Phần dưới đây là giấy phép và ghi công gốc của KhoaForge, được giữ nguyên văn:
 
@@ -52,4 +58,4 @@ Google, GitHub và mọi tên, logo khác thuộc chủ sở hữu tương ứng
 
 ## Nguồn gốc của thư viện
 
-HTML, CSS và JavaScript của 150 component và 80 template không tải ảnh, font hay mã từ địa chỉ bên ngoài. Test của dự án kiểm tra việc này. Nếu bạn cho rằng một mẫu dùng tác phẩm của bạn, hãy báo theo mục 7 của [Điều khoản sử dụng](TERMS.md).
+HTML, CSS và JavaScript của thư viện (gồm 480 mẫu Lucian di trú) không tải ảnh, font hay mã từ địa chỉ bên ngoài. Test của dự án kiểm tra việc này. Nếu bạn cho rằng một mẫu dùng tác phẩm của bạn, hãy báo theo mục 7 của [Điều khoản sử dụng](TERMS.md).

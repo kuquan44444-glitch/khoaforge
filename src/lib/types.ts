@@ -22,6 +22,10 @@ export interface LibraryRecord {
   css: string
   javascript: string
   overview: Overview
+  // Migrated designs keep the original English name/description; name/description are Vietnamese.
+  nameEn?: string
+  descriptionEn?: string
+  hot?: boolean
 }
 // A design as the pages use it. Saved designs of earlier versions have IDs that start with "local-".
 export interface Item extends LibraryRecord {
@@ -29,7 +33,7 @@ export interface Item extends LibraryRecord {
   published?: boolean
 }
 // What a card shows. The markup of a design is loaded separately.
-export type Card = Pick<Item, 'id' | 'name' | 'category' | 'author' | 'description' | 'tags' | 'featured' | 'likes' | 'createdAt' | 'template'>
+export type Card = Pick<Item, 'id' | 'name' | 'category' | 'description' | 'tags' | 'featured' | 'likes' | 'createdAt' | 'template' | 'nameEn' | 'descriptionEn' | 'hot'>
 
 export type ThemeColor = 'bg' | 'stage' | 'raise' | 'hover' | 'ink' | 'ink2' | 'line' | 'tone'
 export interface SiteTheme {

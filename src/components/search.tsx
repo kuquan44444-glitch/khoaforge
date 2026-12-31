@@ -8,11 +8,13 @@ import type { Item } from '../lib/types'
 import { save, useUserData } from '../lib/user-data'
 import { IconButton } from './button'
 import { Icon } from './icon'
+import { categoryLabel, useLang } from '../lib/lang'
 import { closeModal, Modal } from './modal'
 import { Link } from './link'
 import { RowsSkeleton } from './skeleton'
 
 export function Search({ onClose }: { onClose: () => void }) {
+  const { lang } = useLang()
   const router = useRouter()
   const library = useLibrary()
   const user = useUserData()
@@ -89,9 +91,9 @@ export function Search({ onClose }: { onClose: () => void }) {
           <Link className={'result' + (i === index ? ' chosen' : '')} href={itemPath(v)} key={v.id} onClick={() => remember(v)}>
             <Icon name={v.template ? 'layers' : 'grid'} />
             <span>
-              {v.name}
+              {lang === 'en' && v.nameEn ? v.nameEn : v.name}
               <small>
-                {v.category} · {v.author}
+                {categoryLabel(v.category, lang)}
               </small>
             </span>
           </Link>

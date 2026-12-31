@@ -16,22 +16,20 @@ const LINGER = 90
 export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dark' }) {
   const stage = useRef<HTMLDivElement>(null)
   const pictured = !isLocal(id)
-  const [wanted, setWanted] = useState(false)
-  const [broken, setBroken] = useState(false)
+  const [, setWanted] = useState(false)
+  const [, setBroken] = useState(false)
   const [Design, setDesign] = useState<DesignComponent | null>(null)
   const siteMode = useMode()
   const mode = ownMode ?? siteMode
-  const live = wanted || broken || !pictured
+  // Cards in view play by themselves (capped in lib/previews); a tap only prioritizes this one.
   useEffect(() => {
-    if (!live) return
     return observeStage(stage.current!, id, (design) =>
       flushSync(() => {
         setDesign(() => design)
-        // Others are closer, so this one is a picture again.
         if (!design) setWanted(false)
       }),
     )
-  }, [id, live])
+  }, [id])
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pointer = useRef<PointerEvent>(null)

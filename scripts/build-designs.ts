@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import components from '../src/data/components.json' with { type: 'json' }
+import { ALL_COMPONENTS as components } from '../src/data/all-components.ts'
 import { PREVIEW_BASE } from '../src/data/preview-css.ts'
 import templates from '../src/data/templates.json' with { type: 'json' }
 import { COMPONENTS, pascal, TEMPLATES } from '../src/generator/catalog/library.ts'
@@ -49,7 +49,7 @@ ${designCss(PREVIEW_BASE).replaceAll('#120d21;', 'var(--on-accent, #120d21);')}`
 
 // ----- Scripts -----
 // The parts of a browser window that a script can use. The page of the component provides them.
-const PROVIDED = ['document', 'addEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'matchMedia', 'scrollTo', 'getSelection']
+const PROVIDED = ['document', 'addEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'matchMedia', 'scrollTo', 'getSelection', 'removeEventListener']
 export function designCode(js: string) {
   const code = js
     .trim()
@@ -59,14 +59,14 @@ export function designCode(js: string) {
     .replace(/([\w$.]+(?:\([^()]*\))?)\.getBoundingClientRect\(\)/g, '$$page.box($1)')
     .replace(/([\w$.]+)\.showModal\(\)/g, '$$page.modal($1)')
   const used = PROVIDED.filter((name) => new RegExp(`(?<![.\\w$-])${name}\\b`).test(code))
-  return (used.length ? `const { ${used.join(', ')} } = $page\n` : '') + code
+  return (used.length ? `const { ${used.join(', ')} } = $page;\n` : '') + code
 }
 
 const literal = (text: string) => '`' + text.replace(/\\|`|\$\{/g, '\\$&') + '`'
 const NOTE = '// Written by scripts/build-designs.ts from src/data. Changes here get lost.\n'
 export function convert(v: LibraryRecord, template: boolean) {
   const item = (template ? TEMPLATES : COMPONENTS)[v.id]
-  return { id: v.id, name: v.name, size: previewSize(v, template), own: ownPalette(item), html: units(v.html.trim()), css: designCss(v.css.trim()), code: designCode(v.javascript) }
+  return { id: v.id, name: v.name, size: previewSize(v, template), own: item ? ownPalette(item) : true, html: units(v.html.trim()), css: designCss(v.css.trim()), code: designCode(v.javascript) }
 }
 export type Converted = ReturnType<typeof convert>
 export const designObject = ({ id, name, size, own, html, css, code }: Converted) => `{

@@ -18,7 +18,19 @@ interface Entry {
 // tap returns the farthest one to its picture. Desktop keeps a modest cap too.
 const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 2 : 8)
 const stages = new Map<HTMLElement, Entry>()
-const visible = new Set<HTMLElement>()
+const visible = new Map<HTMLElement, number>()
+let scheduleTimer: ReturnType<typeof setTimeout> | undefined
+function schedule() {
+  clearTimeout(scheduleTimer)
+  scheduleTimer = setTimeout(() => {
+    const ranked = [...visible.entries()].filter(([stage, ratio]) => ratio >= 0.6 || ratio * stage.offsetHeight >= innerHeight * 0.5 || (stages.get(stage)?.live && ratio >= 0.15)).sort((a, b) => b[1] - a[1])
+    const keep = new Set(ranked.slice(0, maxLive()).map(([stage]) => stage))
+    for (const [stage, entry] of stages) {
+      if (entry.live && !keep.has(stage)) { release(stage); if (entry.id in DESIGNS) entry.show(null) }
+    }
+    for (const stage of keep) if (!stages.get(stage)?.live) void enqueue(stage)
+  }, 90)
+}
 const pending = new Map<HTMLElement, () => void>()
 let pumping = false
 let lastScroll = 0
@@ -45,7 +57,7 @@ async function enqueue(stage: HTMLElement) {
   const load = DESIGNS[entry.id]
   // A failed request is tried again when the stage comes near the next time.
   const design = await load?.().catch(() => null)
-  if ((load && !design) || stages.get(stage) !== entry || !visible.has(stage)) return
+  if ((load && !design) || stages.get(stage) !== entry || !(visible.get(stage)! >= 0.15)) return
   pending.set(stage, () => (design ? entry.show(design) : frame(stage, entry.id)))
   if (pumping) return
   pumping = true
@@ -58,7 +70,7 @@ function pump() {
   const start = performance.now()
   const still = start - lastScroll > 140
   if (!still && (speed > 0.9 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
-  const queue = [...pending.keys()].map((stage) => ({ stage, gap: distance(stage) })).sort((a, b) => a.gap - b.gap)
+  const queue = [...pending.keys()].map((stage) => ({ stage, gap: distance(stage) })).filter(({gap}) => gap === 0).sort((a, b) => (visible.get(b.stage) ?? 0) - (visible.get(a.stage) ?? 0))
   for (const { stage, gap } of queue) {
     if (gap && !still) break
     const before = performance.now()
@@ -149,18 +161,14 @@ function watch() {
   lite = isLite()
   near = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) {
+      for (const { target, intersectionRatio } of entries) {
         const stage = target as HTMLElement
-        if (isIntersecting) {
-          visible.add(stage)
-          if (!stages.get(stage)?.live) void enqueue(stage)
-        } else {
-          visible.delete(stage)
-          pending.delete(stage)
-        }
+        visible.set(stage, intersectionRatio)
+        if (!intersectionRatio) pending.delete(stage)
       }
+      schedule()
     },
-    { rootMargin: lite ? '160px' : '1300px' },
+    { threshold: [0, 0.15, 0.4, 0.7, 1] },
   )
   for (const stage of stages.keys()) near.observe(stage)
 }
@@ -174,7 +182,7 @@ function start() {
     }
   })
   watch()
-  addEventListener('scroll', onScroll, { passive: true, capture: true })
+  addEventListener('scroll', (e) => { onScroll(e); schedule() }, { passive: true, capture: true })
   // Frames only know light and dark, so a palette change within one mode costs nothing.
   onModeChange(() => stages.forEach(({ id, live }, stage) => live && !(id in DESIGNS) && enqueue(stage)))
   subscribeUserData(() => lite !== isLite() && watch())

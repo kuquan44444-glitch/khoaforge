@@ -1,3 +1,4 @@
+'use client'
 import badges from '../data/badges.json'
 import icons from '../data/icons.json'
 import themes from '../data/themes.json'
@@ -6,6 +7,7 @@ import { REPOSITORY } from '../lib/site'
 import { Members } from './account/members'
 import { Link } from './link'
 import { Logo } from './logo'
+import { useText } from '../lib/lang'
 
 const LIBRARY = [
   ['/templates/', 'Templates', TEMPLATES.length],
@@ -14,16 +16,11 @@ const LIBRARY = [
   ['/icons/', 'Icons', icons.length],
   ['/badges/', 'Badges', badges.length],
 ] as const
-const TOOLS = [
-  ['/generator/', 'Generator', 'Ghép trang và tải về cả dự án.'],
-  ['/docs/', 'Docs', 'Hướng dẫn, phím tắt và khắc phục sự cố.'],
-] as const
-const OWN = [
-  ['/bookmarks/', 'Đã lưu'],
-  ['/profile/', 'Hồ sơ & cài đặt'],
-] as const
 
 export function Footer() {
+  const tx = useText()
+  const TOOLS = [['/generator/', 'Generator', tx('generatorLine')], ['/docs/', 'Docs', tx('docsLine')]] as const
+  const OWN = [['/bookmarks/', tx('saved')], ['/profile/', tx('profile')]] as const
   return (
     <footer className="border-t border-line">
       <div className="wrap foot-main">
@@ -32,7 +29,7 @@ export function Footer() {
           <p>
             Design. Build. Create.
             <br />
-            Thư viện UI KhoSkill, dựa trên KhoaForge của Đăng Khoa.
+            {tx('libraryLine')}
           </p>
         </div>
         <nav className="foot-library" aria-label="Library">
@@ -53,7 +50,7 @@ export function Footer() {
         </nav>
         <nav className="foot-help" aria-label="Help">
           <b>Help</b>
-          <Link href="/">Trang chủ</Link>
+          <Link href="/">{tx('home')}</Link>
           <Members>
             {OWN.map(([href, name]) => (
               <Link href={href} key={href}>
@@ -69,18 +66,18 @@ export function Footer() {
       <div className="wrap foot-legal">
         <address>
           <p>
-            <b>Quản trị:</b>{' '}
+            <b>{tx('admin')}</b>{' '}
             <a href="https://t.me/locphat88886" target="_blank" rel="noreferrer">
               Telegram @locphat88886
             </a>
           </p>
-          <p>Lượt thích ban đầu và nội dung trong mẫu là số liệu minh họa.</p>
+          <p>{tx('sampleData')}</p>
         </address>
         <div>
           <span>© {new Date().getFullYear()} KhoSkill</span>
-          <Link href="/privacy/">Quyền riêng tư</Link>
-          <Link href="/terms/">Điều khoản sử dụng</Link>
-          <Link href="/licenses/">Giấy phép và ghi công</Link>
+          <Link href="/privacy/">{tx('privacy')}</Link>
+          <Link href="/terms/">{tx('terms')}</Link>
+          <Link href="/licenses/">{tx('licenses')}</Link>
         </div>
       </div>
     </footer>

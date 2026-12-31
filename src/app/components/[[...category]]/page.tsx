@@ -19,10 +19,12 @@ export async function generateMetadata(props: Props) {
   return describe(categoryPath(category), category, `${category} components: ${names.join(', ')}.`)
 }
 export default async function ComponentsPage(props: Props) {
+  const category = await categoryOf(props)
+  const cards = (category ? COMPONENTS.filter((v) => v.category === category) : COMPONENTS).map(toCard)
   return (
     <>
       <Intro title="Components">Tìm mẫu phù hợp, thử trực tiếp và sao chép mã.</Intro>
-      <Explorer cards={COMPONENTS.map(toCard)} category={await categoryOf(props)} />
+      <Explorer cards={cards} category={category} categories={CATEGORIES} />
     </>
   )
 }

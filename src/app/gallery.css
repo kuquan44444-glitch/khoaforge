@@ -272,3 +272,13 @@ body[data-view="reel"]{overflow:hidden}
 .g-slide-kick .g-new{margin-left:8px}
 @media (min-width:1100px){.g-slide-stage{right:180px}}
 @media (max-width:760px){.g-slide-stage{bottom:308px}.g-slide-meta{width:calc(100% - 104px)}}
+/* Full view must cover the whole screen incl. header (iPhone safe-area). */
+.g-reel{z-index:90;height:100dvh}
+.g-hud{z-index:95;top:calc(10px + env(safe-area-inset-top))}
+body[data-view="reel"] header{visibility:hidden}
+@media (max-width:760px){
+  .g-slide{min-height:0;height:100dvh}
+  .g-slide-meta{bottom:calc(20px + env(safe-area-inset-bottom))}
+  .g-rail{bottom:calc(20px + env(safe-area-inset-bottom))}
+  .g-slide-stage{top:calc(64px + env(safe-area-inset-top))}
+}

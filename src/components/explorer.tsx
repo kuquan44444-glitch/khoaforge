@@ -14,11 +14,13 @@ import { Link } from './link'
 import { Paged, pageOf, readPage, writePage } from './pager'
 import { Select, toOptions } from './select'
 import { CardsSkeleton } from './skeleton'
+import { categoryLabel, useLang, useText } from '../lib/lang'
 
 interface ExplorerProps {
   cards: Card[]
   // The category of the page, or nothing for all of them.
   category?: string
+  categories?: string[]
   bookmarks?: boolean
 }
 interface Filters {
@@ -45,7 +47,7 @@ function FilteredList(props: ExplorerProps) {
   const { path, params, write } = useAddress()
   const inPath = path.split('/')[2]
   const read = (name: string) => params.get(name) ?? ''
-  const names = new Set(props.cards.map((v) => v.category))
+  const names = new Set(props.categories ?? props.cards.map((v) => v.category))
   const filters: Filters = {
     q: read('q'),
     category: [...names].find((name) => slug(name) === inPath) ?? read('category'),
@@ -75,7 +77,9 @@ interface ListProps extends ExplorerProps {
   page: number
   onPage: (page: number) => void
 }
-function List({ cards, bookmarks, filters, change, page: wanted, onPage }: ListProps) {
+function List({ cards, categories, bookmarks, filters, change, page: wanted, onPage }: ListProps) {
+  const { lang } = useLang()
+  const tx = useText()
   // Only a search reads the descriptions. The cards have everything else.
   const library = useLibrary(bookmarks || !!filters.q)
   const { items, saves } = useUserData()
@@ -98,12 +102,12 @@ function List({ cards, bookmarks, filters, change, page: wanted, onPage }: ListP
   return (
     <>
       <form className="filters" id="filters" onSubmit={(e) => e.preventDefault()}>
-        <input type="search" name="q" aria-label="Tìm mẫu" placeholder="Tìm kiếm…" onFocus={() => void loadLibrary().catch(console.error)} value={filters.q} onChange={(e) => change({ q: e.target.value })} />
+        <input type="search" name="q" aria-label="Tìm mẫu" placeholder={tx('search')} onFocus={() => void loadLibrary().catch(console.error)} value={filters.q} onChange={(e) => change({ q: e.target.value })} />
         <Select
           name="category"
           label="Danh mục"
           value={category}
-          options={[['', 'Tất cả danh mục'], ...distinct(all.map((v) => v.category))]}
+          options={[['', tx('allCategories')], ...distinct(categories ?? all.map((v) => v.category)).map(([v]) => [v, categoryLabel(v, lang)] as [string, string])]}
           onChange={(value) => change({ category: value })}
         />
         <Select
@@ -113,11 +117,11 @@ function List({ cards, bookmarks, filters, change, page: wanted, onPage }: ListP
           options={[['', 'Tất cả tags'], ...distinct(all.flatMap((v) => v.tags))]}
           onChange={(value) => change({ tag: value })}
         />
-        <Select name="sort" label="Sắp xếp" value={sort} options={SORT_NAMES} onChange={(value) => change({ sort: value })} />
+        <Select name="sort" label="Sắp xếp" value={sort} options={SORT_NAMES.map(([v]) => [v, tx(v === 'popular' ? 'sortPopular' : v === 'newest' ? 'sortNewest' : 'sortName')] as [string, string])} onChange={(value) => change({ sort: value })} />
         <label className="featured-filter">
           <input type="checkbox" name="featured" checked={!!featured} onChange={(e) => change({ featured: e.target.checked ? 'on' : '' })} />
           <Icon name="star" size={18} />
-          Featured
+          {tx('featuredOnly')}
         </label>
       </form>
       <Paged
@@ -126,7 +130,7 @@ function List({ cards, bookmarks, filters, change, page: wanted, onPage }: ListP
         onPage={onPage}
         status={
           <p id="total" role="status" className="text-sm text-ink2">
-            {known ? `${shown.length} / ${all.length} mẫu` : ' '}
+            {known ? `${shown.length} / ${all.length} ${tx('results')}` : ' '}
           </p>
         }
       >

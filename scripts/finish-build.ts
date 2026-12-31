@@ -52,10 +52,11 @@ const files = readdirSync(OUT, { recursive: true, withFileTypes: true })
   .map((entry) => join(entry.parentPath, entry.name).slice(OUT.length + 1).replaceAll('\\', '/'))
   .sort()
 // Every page except the 230 designs, which are stored once they have been opened.
-const pages = files.filter((f) => /(^|\/)index\.html$/.test(f) && !/^(component|template)\//.test(f)).map((f) => f.slice(0, -'index.html'.length))
+const pages = files.filter((f) => /(^|\/)index\.html$/.test(f) && !/^(component|template|components\/.+)\//.test(f)).map((f) => f.slice(0, -'index.html'.length))
 const code = files.filter((f) => /^_next\/static\/.*\.(js|css|json)$/.test(f))
 // The designs as components, one file each. Every other file is part of the site itself.
-const designs = code.filter((f) => f.endsWith('.js') && /\bown:(![01]|true|false),html:/.test(readFileSync(join(OUT, f), 'utf8')))
+// Migrated Lucian designs are cached when opened, not precached: 480 of them would bury a phone.
+const designs = code.filter((f) => f.endsWith('.js') && /\bown:(![01]|true|false),html:/.test(readFileSync(join(OUT, f), 'utf8')) && !readFileSync(join(OUT, f), 'utf8').includes('lucian-'))
 // Nobody can sign in without a connection, and most visitors never do.
 const firebase = code.filter((f) => /identitytoolkit\.googleapis|firestore\.googleapis/.test(readFileSync(join(OUT, f), 'utf8')))
 if (!firebase.length) throw Error('The code of Firebase was not found')

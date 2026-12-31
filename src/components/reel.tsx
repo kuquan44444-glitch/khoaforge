@@ -12,6 +12,7 @@ import { itemPath } from '../lib/routes'
 import { setTheme, useMode } from '../lib/themes'
 import type { Card, Item } from '../lib/types'
 import { Preview } from './preview'
+import { categoryLabel, useLang, useText } from '../lib/lang'
 
 export const GICON = {
   open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/></svg>',
@@ -50,6 +51,8 @@ const hue = (id: string, salt: number) => {
 }
 
 export function Reel({ items, start, onClose }: { items: Card[]; start: number; onClose: () => void }) {
+  const { lang } = useLang()
+  const tx = useText()
   const reel = useRef<HTMLDivElement>(null)
   const [cur, setCur] = useState(start)
   const [live, setLive] = useState<Item | null>(null)
@@ -120,11 +123,11 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
                 </div>
                 <div className="g-slide-meta">
                   <p className="g-slide-kick">
-                    <b>{String(p + 1).padStart(3, '0')}</b> · {it.category}
-                    {it.featured && <em className="g-new">NEW</em>}
+                    <b>{String(p + 1).padStart(3, '0')}</b> · {categoryLabel(it.category, lang)}
+                    {(it.hot || (it.featured && it.createdAt >= '2026-12-25')) && <em className="g-new">{it.hot ? 'HOT' : 'NEW'}</em>}
                   </p>
-                  <h2 className="g-slide-t">{it.name}</h2>
-                  <p className="g-slide-s">{it.description}</p>
+                  <h2 className="g-slide-t">{lang === 'en' && it.nameEn ? it.nameEn : it.name}</h2>
+                  <p className="g-slide-s">{lang === 'en' && it.descriptionEn ? it.descriptionEn : it.description}</p>
                   <p className="g-slide-hint">
                     <G svg={GICON.hand} />
                     <span>Vuốt hoặc dùng phím mũi tên để chuyển mẫu</span>
@@ -145,13 +148,13 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
                     <i>
                       <G svg={GICON.copy} />
                     </i>
-                    <span>Sao chép mã</span>
+                    <span>{tx('copyCodeShort')}</span>
                   </button>
                   <a className="g-rb" href={itemPath(it)}>
                     <i>
                       <G svg={GICON.code} />
                     </i>
-                    <span>Chi tiết</span>
+                    <span>{tx('detail')}</span>
                   </a>
                 </div>
               </>
@@ -167,7 +170,7 @@ export function Reel({ items, start, onClose }: { items: Card[]; start: number; 
             <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
             <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
           </svg>
-          <span>Lưới</span>
+          <span>{tx('grid')}</span>
         </button>
         <div className="g-prog" aria-live="polite">
           <span>{String(cur + 1).padStart(3, '0')}</span>

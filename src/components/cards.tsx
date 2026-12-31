@@ -15,20 +15,20 @@ import { itemPath } from '../lib/routes'
 import { useMode, type Mode } from '../lib/themes'
 import type { Card } from '../lib/types'
 import { save, useUserData } from '../lib/user-data'
+import { categoryLabel, useLang, useText } from '../lib/lang'
 import { G, GICON, promptOf, Reel } from './reel'
 import { Stage } from './stage'
 
 type Pick = 'prompt' | 'code'
-const PICK_TEXT: Record<Pick, string> = {
-  prompt: 'Sao chép prompt để AI dựng lại mẫu này',
-  code: 'Sao chép toàn bộ mã HTML / CSS / JS',
-}
 
 function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
   const router = useRouter()
   const guest = useGuest()
   const user = useUserData()
   const siteMode = useMode()
+  const { lang } = useLang()
+  const tx = useText()
+  const name = lang === 'en' && item.nameEn ? item.nameEn : item.name
   const [stageMode, setStageMode] = useState<Mode | null>(null)
   const [pick, setPick] = useState<Pick>('prompt')
   const [copied, setCopied] = useState(false)
@@ -60,13 +60,13 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
         <Stage id={item.id} mode={stageMode ?? undefined} />
       </div>
       <div className="g-tile-top">
-        {item.featured && (
+        {(item.hot || (item.featured && item.createdAt >= '2026-12-25')) && (
           <em className="g-new" aria-hidden="true">
-            NEW
+            {item.hot ? 'HOT' : 'NEW'}
           </em>
         )}
         <span className="g-tile-tools">
-          <button className="g-ic g-exp" type="button" aria-label={'Xem toàn màn hình ' + item.name} onClick={onOpen}>
+          <button className="g-ic g-exp" type="button" aria-label={'Xem toàn màn hình ' + name} onClick={onOpen}>
             <G svg={GICON.open} />
           </button>
           <button
@@ -83,13 +83,13 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
       <div className="g-info">
         <div className="g-cap">
           <a className="g-cap-t" href={href}>
-            <span>{item.name}</span>
+            <span>{name}</span>
           </a>
           <p className="g-cap-s">
-            {item.category} · {item.author}
+            {categoryLabel(item.category, lang)}
           </p>
         </div>
-        <button className="g-ic g-save" type="button" aria-label={'Lưu ' + item.name} aria-pressed={saved} onClick={toggleSave}>
+        <button className="g-ic g-save" type="button" aria-label={'Lưu ' + name} aria-pressed={saved} onClick={toggleSave}>
           <G svg={GICON.mark} />
         </button>
       </div>
@@ -110,19 +110,19 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
             type="button"
             role="radio"
             aria-checked={pick === 'code'}
-            aria-label="Mã nguồn"
+            aria-label={tx('code')}
             onClick={() => setPick('code')}
           >
             <G svg={GICON.codeTag} />
           </button>
         </div>
         <button className="g-pick-t" type="button" tabIndex={-1} aria-hidden="true" onClick={doCopy}>
-          <span>{PICK_TEXT[pick]}</span>
+          <span>{tx(pick === 'prompt' ? 'copyPrompt' : 'copyCode')}</span>
         </button>
         <button className={'g-cb' + (copied ? ' is-copied' : '')} type="button" onClick={doCopy}>
           <G svg={GICON.copy.replace('<svg ', '<svg class="g-icn" ')} />
           <G svg={GICON.ok} />
-          <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
+          <span>{copied ? tx('copied') : tx('copy')}</span>
         </button>
       </div>
     </article>
@@ -130,7 +130,8 @@ function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
 }
 export function Cards({ items }: { items: Card[] }) {
   const [reelAt, setReelAt] = useState<number | null>(null)
-  if (!items.length) return <p className="box text-center text-ink2">Không có mẫu phù hợp.</p>
+  const tx = useText()
+  if (!items.length) return <p className="box text-center text-ink2">{tx('noMatch')}</p>
   return (
     <>
       <div className="g-grid">

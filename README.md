@@ -2,7 +2,7 @@
 
 **Design. Build. Create.** · Đăng Khoa
 
-Thư viện UI tiếng Việt viết bằng TypeScript, Next.js, React và Tailwind CSS. Hiện có 150 component, 82 template, 30 theme và 500 icon SVG.
+Thư viện UI tiếng Việt viết bằng TypeScript, Next.js, React và Tailwind CSS. Hiện có 630 component (gồm 480 mẫu di trú từ Lucian UX/UI Prompt, MIT), 82 template, 30 theme và 500 icon SVG.
 
 ## Chạy local
 
@@ -77,7 +77,7 @@ Ctrl+Z hoàn tác, Ctrl+Shift+Z làm lại. **Dự án của tôi** lưu nhiều
 | SDK riêng | Blazor WebAssembly (.NET), Vaadin (Java, Maven), Flutter Web (Dart) |
 | Không cần cài đặt | HTML, CSS, JavaScript |
 
-Generator dùng chính thư viện của KhoSkill: 150 component, 82 template, 30 theme và 500 icon. Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
+Generator dùng thư viện gốc của KhoSkill: 150 component, 82 template, 30 theme và 500 icon (480 mẫu Lucian nằm ở thư viện, không vào Generator). Icon và badge cũng tải riêng được. Cách hoạt động, thêm framework và cập nhật phiên bản nằm trong [docs/generator.md](docs/generator.md).
 
 ## Dữ liệu và giới hạn
 

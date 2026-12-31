@@ -1,5 +1,5 @@
 import groups from '../data/categories.json'
-import components from '../data/components.json'
+import { ALL_COMPONENTS as components } from '../data/all-components'
 import templates from '../data/templates.json'
 import type { Card, Item, LibraryRecord } from './types.ts'
 
@@ -10,8 +10,8 @@ export const ALL: Item[] = [...COMPONENTS, ...TEMPLATES]
 export const GROUPS = Object.entries(groups)
 export const CATEGORIES = GROUPS.flatMap(([, names]) => names)
 
-export const toCard = ({ id, name, category, author, description, tags, featured, likes, createdAt, template }: Item): Card => ({
-  id, name, category, author, description, tags, featured, likes, createdAt, ...(template && { template }),
+export const toCard = ({ id, name, category, description, tags, featured, likes, createdAt, template, nameEn, descriptionEn, hot }: Item): Card => ({
+  id, name, category, description, tags, featured, likes, createdAt, nameEn, descriptionEn, hot, ...(template && { template }),
 })
 export function related(item: Item) {
   return ALL.filter((v) => v.id !== item.id && (v.category === item.category || v.tags.some((t) => item.tags.includes(t))))

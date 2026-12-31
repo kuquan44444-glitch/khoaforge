@@ -8,10 +8,10 @@ import { dropUnknownSaves, userData } from './user-data.ts'
 const store = createStore<Map<string, Item> | null>(null)
 let request: Promise<Map<string, Item>> | null = null
 export function loadLibrary() {
-  request ??= Promise.all([import('../data/components.json'), import('../data/templates.json')]).then(
+  request ??= Promise.all([import('../data/all-components'), import('../data/templates.json')]).then(
     ([components, templates]) => {
       const items = [
-        ...(components.default as LibraryRecord[]),
+        ...(components.ALL_COMPONENTS as LibraryRecord[]),
         ...(templates.default as LibraryRecord[]).map((v): Item => ({ ...v, template: true })),
       ]
       const library = new Map(items.map((v) => [v.id, v]))
@@ -36,6 +36,6 @@ export const findItem = (id: string) => store.get()?.get(id) ?? userData().items
 
 export function matches(card: Card, query: string, library: Map<string, Item> | null) {
   const { overview } = library?.get(card.id) ?? (card as Partial<Item>)
-  const text = [card.name, card.category, card.author, card.description, ...card.tags, ...Object.values(overview ?? {})]
+  const text = [card.name, card.nameEn ?? '', card.category, card.description, card.descriptionEn ?? '', ...card.tags, ...Object.values(overview ?? {})]
   return norm(text.join(' ')).includes(norm(query.trim()))
 }

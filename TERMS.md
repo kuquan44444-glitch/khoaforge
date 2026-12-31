@@ -5,7 +5,7 @@
 KhoSkill là dịch vụ thư viện giao diện và công cụ tạo dự án miễn phí cho cộng đồng, tại [khoskill.pages.dev](https://khoskill.pages.dev). Khi dùng KhoSkill, bạn đồng ý với các điều khoản sau:
 
 - **Miễn phí cho cộng đồng.** Bạn được xem, sao chép và dùng component, template, theme, icon và dự án tạo từ Generator cho mục đích cá nhân và thương mại, trong phạm vi giấy phép của từng thành phần.
-- **Giữ ghi công gốc.** Khi phân phối bản sao hoặc phần đáng kể của thư viện, bạn phải giữ nguyên thông báo bản quyền, giấy phép và ghi công của tác giả gốc như nêu ở phần điều khoản KhoaForge bên dưới.
+- **Giữ ghi công gốc.** Khi phân phối bản sao hoặc phần đáng kể của thư viện, bạn phải giữ nguyên thông báo bản quyền, giấy phép và ghi công của tác giả gốc như nêu ở phần điều khoản KhoaForge bên dưới và mục Giấy phép và ghi công, gồm KhoaForge/Đăng Khoa (MIT) và Lucian UX/UI Prompt/Seokwoooo (MIT, 480 mẫu `lucian-*`, ô hiển thị và chế độ xem toàn màn hình).
 - **Trách nhiệm tuân thủ giấy phép.** Bạn tự chịu trách nhiệm kiểm tra và tuân thủ giấy phép của mọi component, skill, thư viện và nội dung bên thứ ba mà bạn sử dụng trong sản phẩm của mình.
 - **Cung cấp theo hiện trạng.** Nội dung được cung cấp "nguyên trạng", không kèm bảo đảm nào, kể cả bảo đảm về tính phù hợp cho một mục đích cụ thể. Hãy kiểm tra mã, bảo mật và khả năng tiếp cận trước khi đưa vào sản phẩm.
 - **Liên hệ.** Mọi thắc mắc về KhoSkill gửi qua trang web [khoskill.pages.dev](https://khoskill.pages.dev).
