@@ -34,6 +34,7 @@ export function Stage({ id }: { id: string }) {
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pointer = useRef<PointerEvent>(null)
+  const down = useRef<{ x: number; y: number; id: number } | null>(null)
   useEffect(() => () => clearTimeout(timer.current), [])
   // The design hears of the pointer that woke it, and does not wait for the next move.
   useEffect(() => {
@@ -53,10 +54,19 @@ export function Stage({ id }: { id: string }) {
       clearTimeout(timer.current)
       if (e.pointerType !== 'touch') pointer.current = null
     },
-    // A finger that scrolls the page is cancelled and never comes up.
+    onPointerDown(e: Pointer) {
+      down.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+    },
+    // A finger that scrolls or pinches to zoom must not wake the live design.
     onPointerUp(e: Pointer) {
+      const start = down.current
+      down.current = null
+      if (!e.isPrimary || (start && (start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12))) return
       pointer.current = e.nativeEvent
       setWanted(true)
+    },
+    onPointerCancel() {
+      down.current = null
     },
   }
   return (

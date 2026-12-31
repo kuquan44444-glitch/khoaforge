@@ -89,6 +89,8 @@ async function main(args: string[]) {
     taken.set(v.id, fingerprint(v))
     await page.close()
   }
+  // Hand-drawn SVG pictures are not retaken, but their fingerprint still follows the design.
+  for (const v of DESIGNS) if (pictureExt(v.id) !== 'webp') taken.set(v.id, fingerprint(v))
   const queue = [...todo]
   await Promise.all(
     Array.from({ length: LANES }, async () => {

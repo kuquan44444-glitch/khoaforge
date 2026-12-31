@@ -228,28 +228,25 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
     }
     root.addEventListener('animationstart', () => 'rest' in root.dataset && finish(), { signal })
     if (draws()) {
-      // These need some time to draw themselves, once they are on the screen.
-      let seen = false
+      // A live card keeps looping while it is on the screen and rests off it or in a hidden
+      // tab. How many may live at once is capped in previews.ts, so a list stays light.
       root.dataset.rest = ''
+      let inside = false
+      const sync = () => (inside && !document.hidden ? wake() : pause())
       const observer = new IntersectionObserver((entries) => {
-        const inside = entries.at(-1)!.isIntersecting
-        if (inside && !seen) wake(1500)
-        else if (!inside) {
-          clearTimeout(timer)
-          pause()
-        }
-        seen ||= inside
+        inside = entries.at(-1)!.isIntersecting
+        sync()
       })
       observer.observe(host)
+      document.addEventListener('visibilitychange', sync, { signal })
       signal.addEventListener('abort', () => observer.disconnect())
     } else {
       pause()
       finish()
     }
-    const touch = (e: PointerEvent) => wake(e.pointerType === 'touch' ? 6000 : 0)
+    const touch = () => wake()
     root.addEventListener('pointermove', touch, { signal, passive: true })
     root.addEventListener('pointerdown', touch, { signal, passive: true })
-    root.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && wake(300), { signal })
   }
   return {
     paint,

@@ -14,7 +14,9 @@ interface Entry {
   show: Show
   live: boolean
 }
-const maxLive = () => (isLite() ? 6 : 60)
+// Phones (iPhone Safari included, which is not 'lite') get two live cards at a time; a third
+// tap returns the farthest one to its picture. Desktop keeps a modest cap too.
+const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 2 : 8)
 const stages = new Map<HTMLElement, Entry>()
 const visible = new Set<HTMLElement>()
 const pending = new Map<HTMLElement, () => void>()
