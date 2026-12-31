@@ -1,6 +1,7 @@
 import type { DesignComponent } from '../components/design.tsx'
 import { DESIGNS } from '../designs/index.ts'
-import { isLite } from './device.ts'
+import { isLite, motionQuery } from './device.ts'
+import { onOverlayChange, overlayHeld } from './overlay.ts'
 import { previewDocument, SANDBOX } from './document.ts'
 import { fitPage, pictureExt, previewSize } from './preview-size.ts'
 import { BASE } from './routes.ts'
@@ -25,9 +26,10 @@ interface Entry {
   live: boolean
   warmed: boolean
 }
-// Phones (iPhone Safari included, which is not 'lite') get two live cards at a time; a third
-// tap returns the farthest one to its picture. Desktop keeps a modest cap too.
+// Phones get two live cards at a time; every other card stays on its light
+// placeholder/poster. Desktop keeps a modest cap too.
 const maxLive = () => (isLite() || matchMedia('(pointer: coarse)').matches ? 2 : 8)
+let overlayPaused = overlayHeld()
 const stages = new Map<HTMLElement, Entry>()
 const visible = new Map<HTMLElement, number>()
 // Cards inside the near zone (see watch): warmed already, and first in line for a free live slot.
@@ -45,6 +47,7 @@ function aheadDistance(stage: HTMLElement) {
 }
 function schedule() {
   clearTimeout(scheduleTimer)
+  if (overlayPaused) return
   scheduleTimer = setTimeout(() => {
     // Run live once enough of the card is visible; a card already running keeps its slot while a
     // fair part of it is still on the screen.
@@ -71,6 +74,7 @@ function schedule() {
 // Warm a card in the near zone: fetch the picture the theme shows and load the design's chunk, so
 // mounting later is instant. Nothing runs yet; that waits for the visible ratio and a free slot.
 function warm(stage: HTMLElement, force = false) {
+  if (overlayPaused) return
   const entry = stages.get(stage)
   if (!entry || (entry.warmed && !force)) return
   entry.warmed = true
@@ -106,12 +110,13 @@ function distance(stage: HTMLElement) {
   return Math.max(0, top - innerHeight, -bottom)
 }
 async function enqueue(stage: HTMLElement) {
+  if (overlayPaused) return
   const entry = stages.get(stage)!
   const load = DESIGNS[entry.id]
   // A failed request is tried again when the stage comes near the next time.
   const design = await load?.().catch(() => null)
   // Still wanted if it is visible enough, or still in the near zone ahead of the scroll.
-  if ((load && !design) || stages.get(stage) !== entry || !(visible.get(stage)! >= 0.15 || nearby.has(stage))) return
+  if (overlayPaused || (load && !design) || stages.get(stage) !== entry || !(visible.get(stage)! >= 0.15 || nearby.has(stage))) return
   pending.set(stage, () => (design ? entry.show(design) : frame(stage, entry.id)))
   if (pumping) return
   pumping = true
@@ -121,6 +126,11 @@ async function enqueue(stage: HTMLElement) {
 // Drawing one takes most of a frame. So nothing is drawn while the page rushes past, and while it
 // glides, drawing gets an eighth of the time. A slow device then draws less often, but still scrolls.
 function pump() {
+  if (overlayPaused) {
+    pending.clear()
+    pumping = false
+    return
+  }
   const start = performance.now()
   const still = start - lastScroll > 140
   if (!still && (speed > 0.9 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
@@ -145,6 +155,7 @@ function pump() {
   if (pumping) requestAnimationFrame(pump)
 }
 function mount(stage: HTMLElement) {
+  if (overlayPaused) return
   const draw = pending.get(stage)!
   pending.delete(stage)
   const others = [...stages].filter(([s, { live }]) => live && s !== stage).map(([s]) => s)
@@ -167,6 +178,22 @@ function release(stage: HTMLElement) {
   // stopping never leaves a white box behind.
   if (!(entry.id in DESIGNS)) stage.querySelector(':scope > .mini')?.remove()
 }
+
+// Overlay guard: opening the reel/search/modal/dialog unmounts every live
+// list design (and therefore its ghost demo) instead of leaving it running
+// behind the overlay. Closing resumes through the normal viewport scheduler,
+// so only the cards still in view take the live slots again.
+function pauseForOverlay() {
+  clearTimeout(scheduleTimer)
+  pending.clear()
+  pumping = false
+  for (const [stage, entry] of stages) {
+    if (!entry.live) continue
+    release(stage)
+    if (entry.id in DESIGNS) entry.show(null)
+  }
+}
+export const livePreviewCount = () => [...stages.values()].filter((entry) => entry.live).length
 
 // A design made in this browser can hold anyone's code, so it stays in a sandboxed frame.
 // Without its own scrollbar, a card preview passes wheel and touch scrolling to the page.
@@ -288,10 +315,24 @@ function start() {
     }
   })
   watch()
+  onOverlayChange((held) => {
+    overlayPaused = held
+    // Let the overlay finish its own mount/layout first; the microtask still
+    // runs before the next paint in practice and avoids flushSync-in-effect.
+    queueMicrotask(() => {
+      if (overlayPaused) pauseForOverlay()
+      else {
+        nearby.forEach((stage) => warm(stage))
+        schedule()
+      }
+    })
+  })
+  motionQuery?.addEventListener('change', watch)
   addEventListener('scroll', (e) => { onScroll(e); schedule() }, { passive: true, capture: true })
   // Frames only know light and dark, so a palette change within one mode costs nothing. The other
   // theme's pictures near the screen load eagerly now, before the scroll reaches them.
   onModeChange(() => {
+    if (overlayPaused) return
     stages.forEach(({ id, live }, stage) => live && !(id in DESIGNS) && enqueue(stage))
     nearby.forEach((stage) => warm(stage, true))
   })

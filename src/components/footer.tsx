@@ -1,8 +1,5 @@
 'use client'
-import badges from '../data/badges.json'
-import icons from '../data/icons.json'
-import themes from '../data/themes.json'
-import { COMPONENTS, TEMPLATES } from '../lib/catalog'
+import { LIBRARY_COUNTS } from '../lib/library-counts'
 import { REPOSITORY } from '../lib/site'
 import { Members } from './account/members'
 import { Link } from './link'
@@ -10,11 +7,11 @@ import { Logo } from './logo'
 import { useText } from '../lib/lang'
 
 const LIBRARY = [
-  ['/templates/', 'Templates', TEMPLATES.length],
-  ['/components/', 'Components', COMPONENTS.length],
-  ['/themes/', 'Themes', themes.length],
-  ['/icons/', 'Icons', icons.length],
-  ['/badges/', 'Badges', badges.length],
+  ['/templates/', 'Templates', LIBRARY_COUNTS.templates],
+  ['/components/', 'Components', LIBRARY_COUNTS.components],
+  ['/themes/', 'Themes', LIBRARY_COUNTS.themes],
+  ['/icons/', 'Icons', LIBRARY_COUNTS.icons],
+  ['/badges/', 'Badges', LIBRARY_COUNTS.badges],
 ] as const
 
 export function Footer() {

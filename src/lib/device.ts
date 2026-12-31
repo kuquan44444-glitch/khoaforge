@@ -8,13 +8,25 @@ export const media = (query: string) => (client ? matchMedia(query) : null)
 export const IN_APP =
   client && /FBAN|FBAV|FB_IAB|Instagram|Zalo|MicroMessenger|TikTok|musical_ly|Line\/|; wv\)/i.test(navigator.userAgent)
 const memory = client ? (navigator as { deviceMemory?: number }).deviceMemory : undefined
-const WEAK = !!media('(pointer:coarse)')?.matches && ((memory !== undefined && memory <= 4) || navigator.hardwareConcurrency <= 4)
+const coarse = !!media('(pointer:coarse)')?.matches
+// Safari on iOS does not expose deviceMemory, and a 6-core iPhone can still be
+// killed by WebKit jetsam under a gallery of live previews. Treat iPhone-size
+// iOS devices as lite in auto mode; the visitor can still switch lite off.
+const ios =
+  client &&
+  (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+const shortSide = client ? Math.min(screen.width, screen.height) : Infinity
+export const IOS_PHONE = ios && coarse && shortSide <= 430
+const WEAK = coarse && (IOS_PHONE || (memory !== undefined && memory <= 4) || navigator.hardwareConcurrency <= 4)
+const saveData = () =>
+  client && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+export const motionQuery = media('(prefers-reduced-motion:reduce)')
 
 export function isLite() {
   const { lite } = userData().prefs
-  return lite === 'auto' ? IN_APP || WEAK : lite === 'on'
+  return lite === 'auto' ? IN_APP || WEAK || saveData() || !!motionQuery?.matches : lite === 'on'
 }
-export const motionQuery = media('(prefers-reduced-motion:reduce)')
 export const isStill = () => !!motionQuery?.matches || userData().prefs.reduce
 
 // Runs something that can wait, some time after the page has loaded everything it shows.

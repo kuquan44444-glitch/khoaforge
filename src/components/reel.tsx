@@ -17,6 +17,7 @@ import { setTheme, useMode } from '../lib/themes'
 import type { Card, Item } from '../lib/types'
 import { Preview } from './preview'
 import { hueVars, playDemo } from '../lib/demo-player'
+import { holdOverlay } from '../lib/overlay'
 import { holdScroll, settleScroll } from '../lib/scroll'
 import { DESIGNS } from '../designs/index'
 import type { DesignComponent } from './design'
@@ -111,6 +112,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
     // home shelf/section whose entry animation (transform) would turn
     // position:fixed into section-relative — the split-screen bug on Home.
     const scrollY = window.scrollY
+    const releaseOverlay = holdOverlay()
     const releaseScroll = holdScroll()
     document.body.dataset.view = 'reel'
     const el = reel.current!
@@ -127,6 +129,7 @@ export function Reel({ items: given, start, onClose }: { items: Card[]; start: n
       // re-assert for a few frames while live previews remount behind.
       settleScroll()
       releaseScroll()
+      releaseOverlay()
       const restore = () => window.scrollTo({ top: scrollY, behavior: 'auto' })
       restore()
       requestAnimationFrame(restore)
