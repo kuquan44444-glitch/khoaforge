@@ -1,62 +1,144 @@
 'use client'
+/* Lucian UX/UI Prompt gallery — MIT License, Copyright (c) 2026 Seokwoooo.
+   Cấu trúc ô .g-tile/.g-stage/.g-tile-top/.g-info/.g-acts di trú nguyên văn từ
+   github.com/Seokwoooo/lucian-uxui-prompt src/gallery/gallery.js makeTile.
+   Chỉ đổi nhãn tiếng Việt + nối dữ liệu KhoSkill; preview giữ tối ưu cũ
+   (ảnh tĩnh, chạm mới live, trần preview sống ở lib/previews). */
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { useGuest } from '../lib/account/account'
+import { rememberPage } from '../lib/account/return'
 import { bundle } from '../lib/document'
-import { copy } from '../lib/feedback'
+import { copy, notify, toast } from '../lib/feedback'
 import { findItem, loadLibrary } from '../lib/library'
 import { itemPath } from '../lib/routes'
+import { useMode, type Mode } from '../lib/themes'
 import type { Card } from '../lib/types'
-import { Button } from './button'
-import { Icon } from './icon'
-import { Link } from './link'
-import { Reactions } from './reactions'
+import { save, useUserData } from '../lib/user-data'
+import { G, GICON, promptOf, Reel } from './reel'
 import { Stage } from './stage'
 
-async function copyCode(id: string) {
-  await loadLibrary()
-  const item = findItem(id)
-  if (item) await copy(bundle(item)['Full Code'])
+type Pick = 'prompt' | 'code'
+const PICK_TEXT: Record<Pick, string> = {
+  prompt: 'Sao chép prompt để AI dựng lại mẫu này',
+  code: 'Sao chép toàn bộ mã HTML / CSS / JS',
 }
-function Tile({ item }: { item: Card }) {
+
+function Tile({ item, onOpen }: { item: Card; onOpen: () => void }) {
+  const router = useRouter()
+  const guest = useGuest()
+  const user = useUserData()
+  const siteMode = useMode()
+  const [stageMode, setStageMode] = useState<Mode | null>(null)
+  const [pick, setPick] = useState<Pick>('prompt')
+  const [copied, setCopied] = useState(false)
+  const saved = !guest && user.saves.includes(item.id)
   const href = itemPath(item)
+  async function doCopy() {
+    if (pick === 'prompt') await copy(promptOf(item), 'Đã sao chép prompt')
+    else {
+      await loadLibrary()
+      const full = findItem(item.id)
+      if (full) await copy(bundle(full)['Full Code'])
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
+  }
+  function toggleSave() {
+    if (guest) {
+      toast('Đăng nhập để lưu mẫu')
+      rememberPage()
+      router.push('/login/')
+      return
+    }
+    save('saves', saved ? user.saves.filter((x) => x !== item.id) : [...user.saves, item.id])
+    notify((saved ? 'Đã bỏ lưu ' : 'Đã lưu ') + item.name)
+  }
   return (
-    <article className="tile min-w-0">
-      <Stage id={item.id} />
-      <div className="flex items-center justify-between mt-3 gap-1">
-        <Link className="truncate font-medium hover:text-tone" href={href}>
-          {item.name}
-        </Link>
-        <div className="flex items-center shrink-0">
-          <Reactions item={item} />
-          <Link href={href} className="ib" aria-label={'Mở ' + item.name} title="Mở chi tiết">
-            <Icon name="expand" size={16} lively />
-          </Link>
-        </div>
+    <article className="g-tile" data-stage={stageMode ?? undefined}>
+      <div className="g-stage" data-theme={stageMode ?? undefined}>
+        <Stage id={item.id} mode={stageMode ?? undefined} />
       </div>
-      <p className="text-ink2 text-[13px] truncate">
-        {item.category} · {item.author}
-      </p>
-      {item.template && (
-        <>
-          <p className="text-ink2 mt-2 text-sm">{item.description}</p>
-          <div className="flex gap-2 mt-3">
-            <Link href={href} className="chip">
-              Open Preview
-            </Link>
-            <Button className="chip pill-quiet" icon="copy" onClick={() => copyCode(item.id)}>
-              Copy Code
-            </Button>
-          </div>
-        </>
-      )}
+      <div className="g-tile-top">
+        {item.featured && (
+          <em className="g-new" aria-hidden="true">
+            NEW
+          </em>
+        )}
+        <span className="g-tile-tools">
+          <button className="g-ic g-exp" type="button" aria-label={'Xem toàn màn hình ' + item.name} onClick={onOpen}>
+            <G svg={GICON.open} />
+          </button>
+          <button
+            className="g-ic g-tt"
+            type="button"
+            aria-label="Xem ô này ở nền sáng / tối"
+            onClick={() => setStageMode((stageMode ?? siteMode) === 'dark' ? 'light' : 'dark')}
+          >
+            <G svg={GICON.sun} />
+            <G svg={GICON.moon} />
+          </button>
+        </span>
+      </div>
+      <div className="g-info">
+        <div className="g-cap">
+          <a className="g-cap-t" href={href}>
+            <span>{item.name}</span>
+          </a>
+          <p className="g-cap-s">
+            {item.category} · {item.author}
+          </p>
+        </div>
+        <button className="g-ic g-save" type="button" aria-label={'Lưu ' + item.name} aria-pressed={saved} onClick={toggleSave}>
+          <G svg={GICON.mark} />
+        </button>
+      </div>
+      <div className="g-acts">
+        <div className="g-pick" role="radiogroup" aria-label="Chọn nội dung sao chép">
+          <button
+            className="g-pk"
+            type="button"
+            role="radio"
+            aria-checked={pick === 'prompt'}
+            aria-label="Prompt"
+            onClick={() => setPick('prompt')}
+          >
+            <G svg={GICON.prompt} />
+          </button>
+          <button
+            className="g-pk"
+            type="button"
+            role="radio"
+            aria-checked={pick === 'code'}
+            aria-label="Mã nguồn"
+            onClick={() => setPick('code')}
+          >
+            <G svg={GICON.codeTag} />
+          </button>
+        </div>
+        <button className="g-pick-t" type="button" tabIndex={-1} aria-hidden="true" onClick={doCopy}>
+          <span>{PICK_TEXT[pick]}</span>
+        </button>
+        <button className={'g-cb' + (copied ? ' is-copied' : '')} type="button" onClick={doCopy}>
+          <G svg={GICON.copy.replace('<svg ', '<svg class="g-icn" ')} />
+          <G svg={GICON.ok} />
+          <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
+        </button>
+      </div>
     </article>
   )
 }
 export function Cards({ items }: { items: Card[] }) {
+  const [reelAt, setReelAt] = useState<number | null>(null)
   if (!items.length) return <p className="box text-center text-ink2">Không có mẫu phù hợp.</p>
   return (
-    <div className="cards">
-      {items.map((item) => (
-        <Tile key={item.id} item={item} />
-      ))}
-    </div>
+    <>
+      <div className="g-grid">
+        {items.map((item, i) => (
+          <Tile key={item.id} item={item} onOpen={() => setReelAt(i)} />
+        ))}
+      </div>
+      {reelAt !== null && <Reel items={items} start={reelAt} onClose={() => setReelAt(null)} />}
+    </>
   )
 }

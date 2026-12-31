@@ -18,6 +18,7 @@ import { BASE } from '../lib/routes'
 import { DESCRIPTION, SITE } from '../lib/site'
 import '../fonts/be-vietnam-pro.css'
 import './globals.css'
+import './gallery.css'
 import './motion.css'
 
 export const metadata: Metadata = {

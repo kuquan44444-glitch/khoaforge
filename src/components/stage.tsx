@@ -13,13 +13,14 @@ const LINGER = 90
 // A thumbnail of a design. It is a picture, see scripts/build-pictures.ts, until someone points at it
 // or taps it. Then the design itself takes over. Designs that were made in this browser have no
 // picture, and one that does not load, such as without a connection, is no loss either.
-export function Stage({ id }: { id: string }) {
+export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dark' }) {
   const stage = useRef<HTMLDivElement>(null)
   const pictured = !isLocal(id)
   const [wanted, setWanted] = useState(false)
   const [broken, setBroken] = useState(false)
   const [Design, setDesign] = useState<DesignComponent | null>(null)
-  const mode = useMode()
+  const siteMode = useMode()
+  const mode = ownMode ?? siteMode
   const live = wanted || broken || !pictured
   useEffect(() => {
     if (!live) return
@@ -70,7 +71,7 @@ export function Stage({ id }: { id: string }) {
     },
   }
   return (
-    <div className="stage" ref={stage} data-preview={id} {...(pictured && !Design && events)}>
+    <div className="stage" ref={stage} data-preview={id} data-mode={ownMode} {...(pictured && !Design && events)}>
       {/* The style sheet shows the one for the theme, and the browser does not load the other. */}
       {pictured &&
         ['dark', 'light'].map((shade) => (

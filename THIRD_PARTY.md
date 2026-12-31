@@ -9,6 +9,8 @@ KhoSkill tại [khoskill.pages.dev](https://khoskill.pages.dev) là bản phát 
 - Bạn tự chịu trách nhiệm tuân thủ giấy phép của từng component, skill và thư viện bên thứ ba mà bạn sử dụng.
 - Nội dung được cung cấp theo hiện trạng, không kèm bảo đảm nào. Liên hệ qua [khoskill.pages.dev](https://khoskill.pages.dev).
 
+Ô hiển thị mẫu và chế độ xem mẫu toàn màn hình của KhoSkill di trú từ [Lucian UX/UI Prompt](https://github.com/Seokwoooo/lucian-uxui-prompt) của Seokwoooo, giấy phép MIT © 2026 Seokwoooo; KhoSkill chỉ đổi nhãn tiếng Việt và nối dữ liệu của mình.
+
 Phần dưới đây là giấy phép và ghi công gốc của KhoaForge, được giữ nguyên văn:
 
 ---
