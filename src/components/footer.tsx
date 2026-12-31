@@ -69,13 +69,12 @@ export function Footer() {
       <div className="wrap foot-legal">
         <address>
           <p>
-            <b>Đơn vị chủ quản và người chịu trách nhiệm:</b> Cao Đăng Khoa (Chủ sở hữu website).
+            <b>Quản trị:</b>{' '}
+            <a href="https://t.me/locphat88886" target="_blank" rel="noreferrer">
+              Telegram @locphat88886
+            </a>
           </p>
-          <p>
-            <b>Địa chỉ:</b> Hải An, Hải Phòng. <b>Email:</b> <a href="mailto:dev.dangkh0a229@gmail.com">dev.dangkh0a229@gmail.com</a>
-            <br />
-            Lượt thích ban đầu và nội dung trong mẫu là số liệu minh họa.
-          </p>
+          <p>Lượt thích ban đầu và nội dung trong mẫu là số liệu minh họa.</p>
         </address>
         <div>
           <span>© {new Date().getFullYear()} KhoSkill</span>
