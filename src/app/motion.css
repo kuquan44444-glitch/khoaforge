@@ -792,3 +792,65 @@ header.floating-header .actions{gap:8px}
 header.floating-header .menu-icons a,header.floating-header .menu-icons button{background:transparent!important}
 header.floating-header .menu-icons a:active,header.floating-header .menu-icons button:active{background:color-mix(in srgb,var(--c-ink) 8%,transparent)!important}
 header.floating-header .actions{gap:4px}
+
+/* Apple-glass topbar from library samples: floating-navbar (.panel radius/padding)
+   + lucian-liquid-glass-button (.u001-btn glass gradient/backdrop/shadow/sheen). */
+header.floating-header{padding:10px 10px 0}
+header.floating-header .bar{
+  --g1:rgba(255,255,255,.58);--g2:rgba(255,255,255,.3);--g3:rgba(255,255,255,.44);
+  --hi:rgba(255,255,255,.95);--rim:rgba(255,255,255,.65);--drop:rgba(70,48,160,.42);
+  width:min(100%,1440px);height:56px;padding:0 14px;border-radius:32px;overflow:visible;isolation:isolate;pointer-events:auto;
+  background:linear-gradient(150deg,var(--g1),var(--g2) 55%,var(--g3));
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1.5px 0 var(--hi),inset 0 -12px 20px -14px var(--hi),inset 0 0 0 1px var(--rim),0 26px 44px -22px var(--drop),0 3px 8px -4px var(--drop);
+}
+:root:not([data-theme="light"]) header.floating-header .bar{--g1:rgba(255,255,255,.2);--g2:rgba(255,255,255,.03);--g3:rgba(255,255,255,.1);--hi:rgba(255,255,255,.5);--rim:rgba(255,255,255,.16);--drop:rgba(0,0,0,.75)}
+header.floating-header .bar::before{content:"";position:absolute;left:9%;right:9%;top:7%;height:42%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
+header.floating-header .logo{margin-left:2px}
+@media (max-width:720px){header.floating-header{padding:8px 8px 0}header.floating-header .bar{height:56px;padding:0 10px}header.floating-header .pop{top:calc(100% + 8px)}}
+header.floating-header .pop{
+  width:min(92vw,360px);padding:18px 14px;border-radius:28px;text-align:center;
+  background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.68) 55%,rgba(255,255,255,.8));
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.65),0 26px 44px -22px rgba(70,48,160,.35);
+}
+:root:not([data-theme="light"]) header.floating-header .pop{background:linear-gradient(150deg,rgba(40,42,52,.72),rgba(28,30,40,.5) 55%,rgba(40,42,52,.62));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.16),0 26px 44px -22px rgba(0,0,0,.7)}
+header.floating-header .pop>a{justify-content:center;text-align:center}
+header.floating-header .bar{
+  --g1:rgba(255,255,255,.96);--g2:rgba(255,255,255,.88);--g3:rgba(255,255,255,.93);
+  background:linear-gradient(150deg,var(--g1),var(--g2) 55%,var(--g3));
+  -webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);
+  color:#17181a;
+}
+header.floating-header .logo-word{color:#0f2f5f}
+header.floating-header .logo-word span{color:#0284c7}
+header.floating-header .find,header.floating-header .ib{color:#17181a}
+header.floating-header .pop{
+  background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(255,255,255,.92) 55%,rgba(255,255,255,.96));
+  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
+  color:#17181a;
+}
+header.floating-header .bar,header.floating-header .pop{
+  background:rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 10px 30px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05);
+}
+header.floating-header .bar::before{display:none}
+header.floating-header .pop{border-radius:24px}
+/* White topbar/menu keep dark text in dark mode too (beat the dark-theme white-logo rule). */
+:root:not([data-theme="light"]) header.floating-header .logo-word{color:#0f2f5f}
+:root:not([data-theme="light"]) header.floating-header .logo-word span{color:#0284c7}
+:root:not([data-theme="light"]) header.floating-header .pop{color:#17181a}
+:root:not([data-theme="light"]) header.floating-header .pop a{color:#17181a}
+:root:not([data-theme="light"]) header.floating-header .menu-icons a,:root:not([data-theme="light"]) header.floating-header .menu-icons button{color:#17181a}
+:root:not([data-theme="light"]) header.floating-header .bar,:root:not([data-theme="light"]) header.floating-header .pop{background:rgba(255,255,255,.9);border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 30px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05)}
+/* Two modes: light = white frosted, dark = dark frosted. */
+:root:not([data-theme="light"]) header.floating-header .bar,:root:not([data-theme="light"]) header.floating-header .pop{
+  background:rgba(28,30,38,.84);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25);color:#f5f7fa;
+}
+:root:not([data-theme="light"]) header.floating-header .logo-word{color:#fff}
+:root:not([data-theme="light"]) header.floating-header .logo-word span{color:#38bdf8}
+:root:not([data-theme="light"]) header.floating-header .find,:root:not([data-theme="light"]) header.floating-header .ib{color:#f5f7fa}
+:root:not([data-theme="light"]) header.floating-header .pop,:root:not([data-theme="light"]) header.floating-header .pop a,:root:not([data-theme="light"]) header.floating-header .menu-icons a,:root:not([data-theme="light"]) header.floating-header .menu-icons button{color:#f5f7fa}
