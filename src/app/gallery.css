@@ -342,6 +342,6 @@ body[data-view="reel"]{overscroll-behavior:none}
 }
 /* Sharp samples: no glow halo, taller stage so content is not clipped, poster = live size. */
 .g-stage::before{display:none!important}
-.g-stage>.stage{aspect-ratio:1.18}
-.g-stage .stage.is-poster .picture{inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;box-shadow:none}
+.g-stage>.stage{aspect-ratio:1.34}
+.g-stage .stage.is-poster .picture{inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
 .g-tile{box-shadow:none!important}
