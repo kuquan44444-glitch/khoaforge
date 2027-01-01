@@ -54,7 +54,7 @@ function schedule() {
   scheduleTimer = setTimeout(() => {
     // Run live once enough of the card is visible; a card already running keeps its slot while a
     // fair part of it is still on the screen.
-    const ranked = [...visible.entries()].filter(([stage, ratio]) => ratio >= 0.6 || ratio * stage.offsetHeight >= innerHeight * 0.5 || (stages.get(stage)?.live && ratio >= 0.15)).sort((a, b) => b[1] - a[1])
+    const ranked = [...visible.entries()].filter(([stage, ratio]) => ratio >= 0.35 || ratio * stage.offsetHeight >= innerHeight * 0.5 || (stages.get(stage)?.live && ratio >= 0.15)).sort((a, b) => b[1] - a[1])
     const cap = maxLive(ranked.some(([stage]) => stages.get(stage)?.strict))
     const keep = new Set(ranked.slice(0, cap).map(([stage]) => stage))
     // A slot nobody on the screen needs goes to the nearest card the scroll is heading for, so it
@@ -73,7 +73,7 @@ function schedule() {
       if (entry.live && !keep.has(stage)) { release(stage); if (entry.id in DESIGNS) entry.show(null) }
     }
     for (const stage of keep) if (!stages.get(stage)?.live) void enqueue(stage)
-  }, 90)
+  }, 30)
 }
 // Warm a card in the near zone: fetch the picture the theme shows and load the design's chunk, so
 // mounting later is instant. Nothing runs yet; that waits for the visible ratio and a free slot.
@@ -82,7 +82,7 @@ function warmPicture(stage: HTMLElement) {
     // The other theme's picture is display:none and stays unloaded until the theme flips.
     if (!picture.clientWidth) continue
     picture.loading = 'eager'
-    picture.fetchPriority = 'low'
+    picture.fetchPriority = 'high'
     if (!picture.complete) void picture.decode?.().catch(() => null)
   }
 }
@@ -143,7 +143,7 @@ function pump() {
   }
   const start = performance.now()
   const still = start - lastScroll > 140
-  if (!still && (speed > 0.9 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
+  if (!still && (speed > 2.2 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
   // On-screen cards first, then the nearest one ahead of the scroll. An off-screen card only
   // mounts into a slot nobody visible is using, so early mounting never evicts what is showing.
   const live = [...stages.values()].filter((entry) => entry.live).length
@@ -294,7 +294,7 @@ function watchNearby() {
 // few cards load and decode ahead of the scroll, and cards just passed keep theirs.
 function watchPosters() {
   posterObserver?.disconnect()
-  const ahead = Math.round(innerHeight * 2.2)
+  const ahead = Math.round(innerHeight * 4)
   const behind = Math.round(innerHeight * 0.9)
   const rootMargin = direction > 0 ? `${behind}px 50% ${ahead}px 50%` : `${ahead}px 50% ${behind}px 50%`
   posterObserver = new IntersectionObserver(

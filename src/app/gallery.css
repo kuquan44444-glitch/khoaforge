@@ -334,3 +334,9 @@ body[data-view="reel"]{overscroll-behavior:none}
 .g-stage .stage.is-live-ready .mini{opacity:1}
 .g-stage .stage.is-live-ready .picture{opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s .28s}
 .badge-picture{aspect-ratio:4/1;contain-intrinsic-size:auto 32px;object-fit:contain}
+/* No coloured box behind a sample: placeholder is transparent, glow only. */
+.g-stage .stage-placeholder{background:transparent!important;opacity:0}
+.g-stage .stage.is-live-ready .stage-placeholder,.g-stage .stage.is-live-ready .picture{opacity:0;visibility:hidden}
+.g-stage .stage.is-poster .picture{
+  inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;border-radius:14px;box-shadow:none;transition:none;
+}
