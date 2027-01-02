@@ -345,3 +345,9 @@ body[data-view="reel"]{overscroll-behavior:none}
 .g-stage>.stage{aspect-ratio:1.34}
 .g-stage .stage.is-poster .picture{inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
 .g-tile{box-shadow:none!important}
+/* Poster and live design crossfade over each other: the poster stays fully visible while the
+   live design is held transparent, then fades out only as the live design fades in. Without
+   this the transition:none above hid the poster instantly and the live design faded in over
+   a blank stage. */
+.g-stage .stage.has-live .picture{transition:opacity .28s ease,visibility 0s 0s}
+.g-stage .stage.is-live-ready .picture{transition:opacity .28s ease,visibility 0s .28s}

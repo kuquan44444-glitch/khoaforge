@@ -56,8 +56,9 @@ export function Stage({ id, mode: ownMode }: { id: string; mode?: 'light' | 'dar
   useEffect(() => {
     if (!Design) return
     let second = 0
-    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setTimeout(() => setLiveReady(true), 900)) })
-    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => { timer = setTimeout(() => setLiveReady(true), 900) }) })
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); clearTimeout(timer) }
   }, [Design])
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)

@@ -727,10 +727,12 @@ footer a {
 .stage > .mini {
   animation: arrive 0.25s ease-out;
 }
-/* The picture of a design stays until the design has faded in over it. */
-.stage:has(> .mini) > .picture {
+/* The picture of a design stays until the live design is ready and has faded in over it.
+   Hiding it as soon as .mini mounts left a blank gap: the live design is held transparent
+   while it paints (see Stage), so the poster must remain visible until .is-live-ready. */
+.stage.is-live-ready > .picture {
   visibility: hidden;
-  transition: visibility 0s 0.25s;
+  transition: visibility 0s 0.28s;
 }
 @keyframes glint {
   to {
